@@ -1,0 +1,529 @@
+% !TeX program = xelatex
+\documentclass[a4paper,12pt]{article}
+
+% ==========================================
+% Pakiety
+% ==========================================
+\usepackage{fontspec}
+\usepackage[polish,provide=*]{babel}
+\setmainfont{lmroman10-regular.otf}[
+    BoldFont=lmroman10-bold.otf,
+    ItalicFont=lmroman10-italic.otf,
+    BoldItalicFont=lmroman10-bolditalic.otf
+]
+\setmonofont[BoldFont=lmmonolt10-bold.otf,ItalicFont=lmmono10-italic.otf]{lmmono10-regular.otf}
+\usepackage{microtype}
+
+\usepackage[
+    top=2.5cm,
+    bottom=2.5cm,
+    left=3cm,
+    right=3cm
+]{geometry}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+\setlength{\emergencystretch}{3em}
+\pretolerance=200
+\tolerance=2500
+
+% Zapobiega wychodzeniu dlugich wierszy
+% konsoli poza margines.
+\lstset{
+    columns=fullflexible,
+    keepspaces=true,
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    basicstyle=\ttfamily\footnotesize,
+    aboveskip=0.5em,
+    belowskip=0.5em
+}
+
+% ==========================================
+% Dokument
+% ==========================================
+\begin{document}
+
+% ==========================================
+% STRONA TYTUŁOWA
+% ==========================================
+\begin{titlepage}
+    \centering
+
+    \vspace*{1.3cm}
+
+    {\Large\bfseries
+        POLITECHNIKA WARSZAWSKA
+    \par}
+
+    \vspace{0.35cm}
+
+    {\large
+        Wydział Matematyki i Nauk Informacyjnych
+    \par}
+
+    \vspace{2.0cm}
+
+    {\Large\bfseries
+        TRANSMISJA DANYCH
+    \par}
+
+    \vspace{0.45cm}
+
+    {\Large
+        Sprawozdanie z laboratorium nr 3
+    \par}
+
+    \vspace{1.2cm}
+
+    \rule{\textwidth}{0.5pt}
+
+    \vspace{0.65cm}
+
+    {\Huge\bfseries
+        Konfiguracja i analiza protokołu OSPF
+    \par}
+
+    \vspace{0.4cm}
+
+    {\Large
+        Laboratorium sieci IP
+    \par}
+
+    \vspace{0.65cm}
+
+    \rule{\textwidth}{0.5pt}
+
+    \vfill
+
+    {\large\bfseries Autorzy:\par}
+
+    \vspace{0.5cm}
+
+    {\Large Martsin Lazouski\par}
+
+    \vspace{0.25cm}
+
+    {\Large Volodymyr Kamenchuk\par}
+
+    \vspace{1.0cm}
+
+    {\normalsize Data wykonania:\par}
+
+    \vspace{0.2cm}
+
+    {\large 12.02.2026 \par}
+
+    \vspace{1.5cm}
+
+\end{titlepage}
+
+% ==========================================
+% CZĘŚĆ 3.1 INSTRUKCJI
+% ==========================================
+\section{Schemat adresowania}
+
+Adresację przyjęto zgodnie z punktem 3.1 instrukcji laboratoryjnej.
+Łącze R1--R2 korzysta z podsieci \texttt{192.168.11.0/30}.
+Dla pozostałych pięciu łączy wydzielono podsieci /30 z puli
+\texttt{192.168.10.0/27}. Maska \texttt{255.255.255.252} zapewnia
+w każdej podsieci cztery adresy: adres sieci, dwa adresy interfejsów
+oraz adres rozgłoszeniowy. Adresów sieci i rozgłoszeniowego
+nie przypisuje się interfejsom.
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{łącze} & \textbf{Podsieć} & \textbf{Interfejs A} & \textbf{Interfejs B} \\
+        \midrule
+        R1--R2 & 192.168.11.0/30 & \shortstack[l]{R1 e0/0 \\ 192.168.11.1} & \shortstack[l]{R2 e0/0 \\ 192.168.11.2} \\
+        R2--R3 & 192.168.10.0/30 & \shortstack[l]{R2 e0/2 \\ 192.168.10.1} & \shortstack[l]{R3 e0/2 \\ 192.168.10.2} \\
+        R2--R4 & 192.168.10.4/30 & \shortstack[l]{R2 e0/1 \\ 192.168.10.5} & \shortstack[l]{R4 e0/1 \\ 192.168.10.6} \\
+        R3--R4 & 192.168.10.8/30 & \shortstack[l]{R3 e0/3 \\ 192.168.10.9} & \shortstack[l]{R4 e0/3 \\ 192.168.10.10} \\
+        R3--R5 & 192.168.10.12/30 & \shortstack[l]{R3 e0/0 \\ 192.168.10.13} & \shortstack[l]{R5 e0/0 \\ 192.168.10.14} \\
+        R4--R5 & 192.168.10.16/30 & \shortstack[l]{R4 e0/2 \\ 192.168.10.17} & \shortstack[l]{R5 e0/2 \\ 192.168.10.18} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Plan adresacji interfejsów fizycznych; e0/x oznacza Ethernet0/x}
+    \label{tab:adresacja}
+\end{table}
+
+Podsieć /27 obejmuje adresy \texttt{192.168.10.0--192.168.10.31}
+i można ją podzielić na osiem podsieci /30. W projekcie wykorzystano
+pięć z nich, czyli 20 adresów, z czego 10 to adresy interfejsów.
+Niewykorzystane pozostają podsieci \texttt{192.168.10.20/30},
+\texttt{192.168.10.24/30} oraz \texttt{192.168.10.28/30}.
+Podsieć R1--R2 ma adres rozgłoszeniowy \texttt{192.168.11.3};
+adresy rozgłoszeniowe pozostałych podsieci to odpowiednio
+\texttt{192.168.10.3}, \texttt{.7}, \texttt{.11}, \texttt{.15} i \texttt{.19}.
+
+\subsection{Rezerwacja adresów loopback}
+
+Na potrzeby kolejnego etapu zaplanowano adresy \texttt{Loopback0}
+z puli \texttt{192.168.0.0/29}. Każdy interfejs otrzyma maskę /32
+(\texttt{255.255.255.255}). W części 3.1 interfejsy loopback
+nie są jeszcze tworzone; ich konfiguracja należy do punktu 3.2 instrukcji.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Router} & \textbf{Interfejs} & \textbf{Planowany adres} \\
+        \midrule
+        R1 & Loopback0 & 192.168.0.1/32 \\
+        R2 & Loopback0 & 192.168.0.2/32 \\
+        R3 & Loopback0 & 192.168.0.3/32 \\
+        R4 & Loopback0 & 192.168.0.4/32 \\
+        R5 & Loopback0 & 192.168.0.5/32 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Rezerwacja adresów loopback do części 3.2}
+\end{table}
+
+\section{Cel i zakres ćwiczenia}
+
+Celem części 3.1 jest przygotowanie adresacji IPv4, konfiguracja
+interfejsów routerów, sprawdzenie bezpośrednich połączeń oraz analiza
+tablic routingu przed uruchomieniem OSPF. Środowisko obejmuje pięć
+emulowanych routerów Cisco 3600 z systemem Cisco IOS. Połączenia
+między interfejsami odpowiadają rysunkowi 1 instrukcji; topologia
+pozostaje stała.
+
+\textbf{Podstawa opracowania.} Opis i zestawienia poniżej wynikają
+z instrukcji oraz przyjętego planu adresacji. Materiały źródłowe
+nie zawierają zapisów konsoli z wykonania ćwiczenia. Przewidywane
+wpisy i sąsiedztwa przedstawiono zatem jako oczekiwane;
+wydruki wymagane w raporcie należy wstawić w oznaczonych miejscach.
+
+\section{Konfiguracja interfejsów fizycznych}
+
+Poniższe zestawy poleceń realizują plan z tabeli~\ref{tab:adresacja}.
+Polecenie \texttt{enable} przełącza konsolę do trybu uprzywilejowanego,
+a \texttt{configure terminal} otwiera tryb konfiguracji.
+Po wybraniu interfejsu polecenie \texttt{ip address} przypisuje mu
+adres i maskę, natomiast \texttt{no shutdown} usuwa administracyjne
+wyłączenie interfejsu. Polecenie \texttt{exit} wraca do konfiguracji
+globalnej, a \texttt{end} kończy konfigurację.
+
+\subsection{Router R1}
+\begin{lstlisting}
+enable
+configure terminal
+interface Ethernet0/0
+ ip address 192.168.11.1 255.255.255.252
+ no shutdown
+end
+\end{lstlisting}
+
+\subsection{Router R2}
+\begin{lstlisting}
+enable
+configure terminal
+interface Ethernet0/0
+ ip address 192.168.11.2 255.255.255.252
+ no shutdown
+exit
+interface Ethernet0/1
+ ip address 192.168.10.5 255.255.255.252
+ no shutdown
+exit
+interface Ethernet0/2
+ ip address 192.168.10.1 255.255.255.252
+ no shutdown
+end
+\end{lstlisting}
+
+\subsection{Router R3}
+\begin{lstlisting}
+enable
+configure terminal
+interface Ethernet0/0
+ ip address 192.168.10.13 255.255.255.252
+ no shutdown
+exit
+interface Ethernet0/2
+ ip address 192.168.10.2 255.255.255.252
+ no shutdown
+exit
+interface Ethernet0/3
+ ip address 192.168.10.9 255.255.255.252
+ no shutdown
+end
+\end{lstlisting}
+
+\subsection{Router R4}
+\begin{lstlisting}
+enable
+configure terminal
+interface Ethernet0/1
+ ip address 192.168.10.6 255.255.255.252
+ no shutdown
+exit
+interface Ethernet0/2
+ ip address 192.168.10.17 255.255.255.252
+ no shutdown
+exit
+interface Ethernet0/3
+ ip address 192.168.10.10 255.255.255.252
+ no shutdown
+end
+\end{lstlisting}
+
+\subsection{Router R5}
+\begin{lstlisting}
+enable
+configure terminal
+interface Ethernet0/0
+ ip address 192.168.10.14 255.255.255.252
+ no shutdown
+exit
+interface Ethernet0/2
+ ip address 192.168.10.18 255.255.255.252
+ no shutdown
+end
+\end{lstlisting}
+
+Na tym etapie konfiguracja obejmuje wyłącznie interfejsy fizyczne.
+Nie wymaga dodawania tras statycznych ani uruchamiania procesu OSPF.
+
+\section{Weryfikacja konfiguracji i połączeń}
+
+\subsection{Stan interfejsów i sąsiedztwa CDP}
+
+Na każdym routerze weryfikację przeprowadza się w trybie
+uprzywilejowanym za pomocą poleceń:
+\begin{lstlisting}
+show ip interface brief
+show cdp neighbors
+\end{lstlisting}
+
+Pierwsze polecenie pozwala porównać adresy z planem oraz sprawdzić
+kolumny \texttt{Status} i \texttt{Protocol}. Dla skonfigurowanych,
+prawidłowo działających połączeń oczekiwany jest stan
+\texttt{up/up}. Stan \texttt{administratively down} oznacza
+administracyjne wyłączenie interfejsu. Samo \texttt{no shutdown}
+nie gwarantuje jeszcze działania całego połączenia.
+
+Polecenie \texttt{show cdp neighbors} służy do sprawdzenia
+bezpośrednich sąsiadów na poziomie warstwy łącza danych.
+Pola \texttt{Local Intrfce} i \texttt{Port ID} wskazują odpowiednio
+port lokalny i port sąsiada. Oczekiwane powiązania przedstawia
+tabela~\ref{tab:cdp}. Po aktywacji łączy informacje CDP mogą
+pojawić się z opóźnieniem.
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\textwidth}{@{}llX@{}}
+        \toprule
+        \textbf{Router} & \textbf{Liczba sąsiadów} & \textbf{Port lokalny -- sąsiad i jego port} \\
+        \midrule
+        R1 & 1 & e0/0 -- R2 e0/0 \\
+        R2 & 3 & e0/0 -- R1 e0/0; e0/1 -- R4 e0/1; e0/2 -- R3 e0/2 \\
+        R3 & 3 & e0/0 -- R5 e0/0; e0/2 -- R2 e0/2; e0/3 -- R4 e0/3 \\
+        R4 & 3 & e0/1 -- R2 e0/1; e0/2 -- R5 e0/2; e0/3 -- R3 e0/3 \\
+        R5 & 2 & e0/0 -- R3 e0/0; e0/2 -- R4 e0/2 \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Oczekiwane sąsiedztwa CDP na podstawie topologii}
+    \label{tab:cdp}
+\end{table}
+
+CDP nie potwierdza zgodności adresów i masek IPv4. Sąsiad może
+być widoczny mimo błędnej konfiguracji IP. Dlatego wyniki należy
+porównać z \texttt{show ip interface brief}, a adresację sprawdzić
+dodatkowo próbą \texttt{ping} do drugiego końca każdego łącza.
+
+\textit{Miejsce na rzeczywiste wyniki weryfikacji R1--R5:
+wydruki CDP, stan interfejsów i opis ewentualnych rozbieżności.
+Brak zapisów konsoli w dostarczonych materiałach.}
+
+\subsection{Kontrola adresacji za pomocą ping}
+
+Poniższe próby obejmują każde z sześciu łączy, po jednej stronie
+każdego połączenia. Są to polecenia do wykonania, a nie zapis
+uzyskanych odpowiedzi:
+\begin{lstlisting}
+R1# ping 192.168.11.2
+R2# ping 192.168.10.2
+R2# ping 192.168.10.6
+R3# ping 192.168.10.10
+R3# ping 192.168.10.14
+R4# ping 192.168.10.18
+\end{lstlisting}
+
+Przy sprawnych łączach i poprawnej adresacji oczekuje się odpowiedzi
+z bezpośrednio podłączonych interfejsów. W wyniku polecenia
+\texttt{ping} znak \texttt{!} oznacza otrzymanie odpowiedzi,
+a kropka oznacza przekroczenie czasu oczekiwania. Pierwsza próba
+może wymagać ustalenia adresu warstwy drugiej przez ARP.
+Ocenę skuteczności należy oprzeć na rzeczywistym wyniku testu.
+
+\section{Początkowe tablice routingu}
+
+Przed uruchomieniem OSPF na każdym routerze należy zebrać pełny
+wynik polecenia \texttt{show ip route}. Polecenie
+\texttt{terminal length 0} wyłącza stronicowanie na czas bieżącej
+sesji i ułatwia skopiowanie całego wydruku:
+\begin{lstlisting}
+terminal length 0
+show ip route
+\end{lstlisting}
+
+\subsection{Oczekiwane sieci bezpośrednio podłączone}
+
+Dla przyjętej adresacji, aktywnych interfejsów i braku dodatkowej
+konfiguracji tablice powinny zawierać sieci zestawione poniżej.
+Tabela jest zestawieniem obliczonym z planu adresacji;
+nie zastępuje wymaganych wydruków z routerów.
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{@{}lXl@{}}
+        \toprule
+        \textbf{Router} & \textbf{Oczekiwane wpisy C: prefiks -- interfejs} & \textbf{Liczba C} \\
+        \midrule
+        R1 & 192.168.11.0/30 -- Ethernet0/0 & 1 \\
+        R2 & 192.168.11.0/30 -- Ethernet0/0\newline
+             192.168.10.4/30 -- Ethernet0/1\newline
+             192.168.10.0/30 -- Ethernet0/2 & 3 \\
+        R3 & 192.168.10.12/30 -- Ethernet0/0\newline
+             192.168.10.0/30 -- Ethernet0/2\newline
+             192.168.10.8/30 -- Ethernet0/3 & 3 \\
+        R4 & 192.168.10.4/30 -- Ethernet0/1\newline
+             192.168.10.16/30 -- Ethernet0/2\newline
+             192.168.10.8/30 -- Ethernet0/3 & 3 \\
+        R5 & 192.168.10.12/30 -- Ethernet0/0\newline
+             192.168.10.16/30 -- Ethernet0/2 & 2 \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Oczekiwana zawartość początkowych tablic routingu: trasy Connected}
+\end{table}
+
+\subsection{Wydruki z routerów}
+
+Poniższe miejsca są przeznaczone na oryginalne wyniki z części 3.1.
+Po dodaniu plików \texttt{wyniki/R1-route.txt} do
+\texttt{wyniki/R5-route.txt} obok pliku źródłowego LaTeX wydruki
+zostaną automatycznie dołączone podczas kompilacji.
+Należy zachować pełny wynik, łącznie z legendą i informację
+\texttt{Gateway of last resort}.
+
+% Pliki z wynikami sa opcjonalne przy kompilacji.
+% Powinny zawierac autentyczny tekst z konsoli, bez modyfikacji.
+\newcommand{\wydruktrasy}[1]{%
+    \subsubsection*{Router #1 -- show ip route}
+    \IfFileExists{wyniki/#1-route.txt}{%
+        \lstinputlisting{wyniki/#1-route.txt}%
+    }{%
+        \begin{quote}
+        \small\itshape
+        Brak źródłowego wydruku z routera #1.
+        Do uzupełnienia rzeczywistym wynikiem polecenia
+        \texttt{show ip route} przed uruchomieniem OSPF.
+        \end{quote}
+    }%
+}
+\wydruktrasy{R1}
+\wydruktrasy{R2}
+\wydruktrasy{R3}
+\wydruktrasy{R4}
+\wydruktrasy{R5}
+
+\subsection{Znaczenie wpisów}
+
+\textbf{C -- Connected.} Wpis oznacza podsieć bezpośrednio
+podłączoną do aktywnego interfejsu. Przykładowo, dla R2 podsieć
+\texttt{192.168.10.4/30} jest osiągalna przez \texttt{Ethernet0/1}.
+Router nie potrzebuje do tego wpisu protokołu routingu ani adresu
+następnego routera. Trasa podłączona jest instalowana, gdy interfejs
+ma odpowiednią adresację i działa w stanie \texttt{up/up}.
+
+\textbf{L -- Local.} W wersjach IOS pokazujących trasy lokalne
+wpis /32 odpowiada własnemu adresowi interfejsu routera i służy
+do dostarczania pakietów do niego samego. Przykładem byłby adres
+\texttt{192.168.10.5/32} na R2. Starsze wersje IOS mogą nie wyświetlać
+oddzielnych wpisów \texttt{L}; ich brak sam w sobie nie świadczy
+o błędnej konfiguracji.
+
+\textbf{Nagłówki grup adresów.} Wiersz informujący, że sieć jest
+podzielona na podsieci, grupuje wpisy w wydruku.
+Nie stanowi dodatkowej trasy i nie oznacza, że router zna
+wszystkie podsieci danej puli.
+
+\textbf{Brama ostatniej szansy.} Przy braku trasy domyślnej
+oczekiwany jest komunikat \texttt{Gateway of last resort is not set}.
+Oznacza on brak drogi zastępczej dla celu, do którego nie pasuje
+żaden wpis tablicy.
+
+Na tym etapie, przy braku wcześniejszej konfiguracji, nie oczekuje
+się tras oznaczonych \texttt{O} (OSPF), \texttt{R} (RIP) ani
+\texttt{S} (tras statycznych). Ich obecność wymaga wyjaśnienia
+na podstawie faktycznej konfiguracji urządzenia.
+
+\subsection{Osiągalność przed uruchomieniem OSPF}
+
+Każdy router zna jedynie podsieci własnych aktywnych interfejsów.
+Na przykład R1 ma trasę do \texttt{192.168.11.0/30}, więc może
+komunikować się z interfejsem R2 o adresie \texttt{192.168.11.2}.
+Nie ma jednak trasy do \texttt{192.168.10.12/30}, w której
+znajduje się adres \texttt{192.168.10.14} routera R5.
+Bez tras statycznych, trasy domyślnej lub protokołu routingu
+nie należy oczekiwać skutecznej komunikacji R1--R5.
+
+Osiągalność dotyczy konkretnego adresu interfejsu. Fakt, że R1
+osiąga adres R2 na wspólnym łączu, nie oznacza osiągalności
+pozostałych adresów R2. Ponadto skuteczna wymiana pakietów wymaga
+trasy zarówno do adresu docelowego, jak i z powrotem do źródła.
+Sama obecność połączeń fizycznych w całej topologii nie zapewnia
+jeszcze takiej informacji o routingu.
+
+\section{Wnioski}
+
+Przyjęty podział puli adresowej spełnia wymagania części 3.1:
+każde łącze ma odrębną podsieć /30, każdy interfejs ma unikalny
+adres, a łącze R1--R2 wykorzystuje wydzieloną pulę.
+Plan pozostawia trzy wolne podsieci /30 w zakresie
+\texttt{192.168.10.0/27}.
+
+Weryfikacja wymaga połączenia trzech informacji: stanu interfejsów,
+sąsiedztw CDP oraz osiągalności adresów IPv4. Każda z nich dotyczy
+innego aspektu konfiguracji. Początkowe tablice routingu powinny
+zawierać trasy do bezpośrednio podłączonych sieci, co umożliwia
+komunikację na pojedynczych łączach. Dla komunikacji między
+odległymi podsieciami potrzebne są dodatkowe trasy; ich uzyskanie
+przez OSPF jest przedmiotem dalszych części ćwiczenia.
+
+Potwierdzenie wykonania konfiguracji i zgodności wyników z tym
+opisem wymaga uzupełnienia raportu o rzeczywiste zapisy konsoli.
+
+\begin{thebibliography}{1}
+\bibitem{instrukcja}
+Instytut Telekomunikacji Politechniki Warszawskiej,
+\emph{Laboratorium sieci IP. Konfigurowanie podstawowych aspektów
+protokołu routingu OSPF}, XI.2024, rys.~1 i punkt~3.1, s.~3--4
+(plik \texttt{IPLAB\_IGP (PL).pdf}).
+\end{thebibliography}
+
+\end{document}

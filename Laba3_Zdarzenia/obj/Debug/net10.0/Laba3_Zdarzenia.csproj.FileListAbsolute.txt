@@ -1,0 +1,15 @@
+C:\Users\gitfo\Desktop\Proga c#\Laba3_Zdarzenia\bin\Debug\net10.0\Laba3_Zdarzenia.exe
+C:\Users\gitfo\Desktop\Proga c#\Laba3_Zdarzenia\bin\Debug\net10.0\Laba3_Zdarzenia.deps.json
+C:\Users\gitfo\Desktop\Proga c#\Laba3_Zdarzenia\bin\Debug\net10.0\Laba3_Zdarzenia.runtimeconfig.json
+C:\Users\gitfo\Desktop\Proga c#\Laba3_Zdarzenia\bin\Debug\net10.0\Laba3_Zdarzenia.dll
+C:\Users\gitfo\Desktop\Proga c#\Laba3_Zdarzenia\bin\Debug\net10.0\Laba3_Zdarzenia.pdb
+C:\Users\gitfo\Desktop\Proga c#\Laba3_Zdarzenia\obj\Debug\net10.0\Laba3_Zdarzenia.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\gitfo\Desktop\Proga c#\Laba3_Zdarzenia\obj\Debug\net10.0\Laba3_Zdarzenia.AssemblyInfoInputs.cache
+C:\Users\gitfo\Desktop\Proga c#\Laba3_Zdarzenia\obj\Debug\net10.0\Laba3_Zdarzenia.AssemblyInfo.cs
+C:\Users\gitfo\Desktop\Proga c#\Laba3_Zdarzenia\obj\Debug\net10.0\Laba3_Zdarzenia.csproj.CoreCompileInputs.cache
+C:\Users\gitfo\Desktop\Proga c#\Laba3_Zdarzenia\obj\Debug\net10.0\Laba3_Zdarzenia.sourcelink.json
+C:\Users\gitfo\Desktop\Proga c#\Laba3_Zdarzenia\obj\Debug\net10.0\Laba3_Zdarzenia.dll
+C:\Users\gitfo\Desktop\Proga c#\Laba3_Zdarzenia\obj\Debug\net10.0\refint\Laba3_Zdarzenia.dll
+C:\Users\gitfo\Desktop\Proga c#\Laba3_Zdarzenia\obj\Debug\net10.0\Laba3_Zdarzenia.pdb
+C:\Users\gitfo\Desktop\Proga c#\Laba3_Zdarzenia\obj\Debug\net10.0\Laba3_Zdarzenia.genruntimeconfig.cache
+C:\Users\gitfo\Desktop\Proga c#\Laba3_Zdarzenia\obj\Debug\net10.0\ref\Laba3_Zdarzenia.dll

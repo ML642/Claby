@@ -1,5 +1,9 @@
+using System.ComponentModel;
 using System.Data;
+using System.Diagnostics;
 using System.IO.Compression;
+using System.Runtime.CompilerServices;
+using Microsoft.VisualBasic;
 
 public class Practise
 {
@@ -46,33 +50,38 @@ public class Practise
 
             public override int Read(byte[] buffer,int offset,int count)=> _stream.Read(buffer,offset,count);
 
-            public override long Seek(long offset, SeekOrigin origin)
-            => _stream.Seek(offset, origin);
+            public override long Seek(long offset, SeekOrigin origin)=> _stream.Seek(offset, origin);
 
-            public override void SetLength(long value)
-            => _stream.SetLength(value);
+            public override void SetLength(long value)=> _stream.SetLength(value);
         };
 
-    public static void Main()
-    {  
-        File.WriteAllBytes("dane.bin",new byte[1_000_000]);
-                                      
-        using Stream stream = File.Open("dane.bin" , FileMode.Open);
-        using Stream output = File.Open("dane.bin.gz",FileMode.Create);
 
+    [Description("To jest metoda main")]
 
-        using CountingStream afterCompression =  new(output);
-        using GZipStream gzStream = new GZipStream( afterCompression ,CompressionLevel.SmallestSize);
-        using CountingStream beforeCompression = new(gzStream);
-
-        
-        stream.CopyTo(beforeCompression);
-
-
-        Console.WriteLine($"{beforeCompression.BytesRead}");
-        Console.WriteLine($"{afterCompression.BytesRead}");            
+    [return: Conditional("DEBUG")]
+    public static void Main(string[] args)
+    {
+        Assert("hello Workd");
     }
 
+
+
+    [Obsolete("powod")]
+    [CallerArgumentExpression] public static void Assert(bool condition,
+    [CallerMemberName] string? message = null,
+    [CallerFilePath] string? callerName = null,
+    [CallerLineNumber] int lineNumber)
+        {
+            Console.WriteLine(message);
+            Console.WriteLine(callerName);
+            Console.WriteLine();
+        }       
+}
     
+    
+[AttributeUsage(AttributeTargets.Method,AllowMultiple = true, Inherited = false)]
+
+public class BecomeAttribute : Attribute
+{
     
 }

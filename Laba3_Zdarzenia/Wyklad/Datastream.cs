@@ -4,6 +4,32 @@ using System.Collections.Concurrent;
 using System.Collections.Specialized;
 using System.Runtime.CompilerServices;
 
+
+public class Logger : IDisposable
+{
+    private StreamWriter _streamWriter;
+    private bool _isDispoed;
+
+    public Logger(string path)
+    {
+        _streamWriter = new StreamWriter(path , true);
+    }
+
+    public void Log(string message)
+    {
+        if(_isDispoed) throw new ObjectDisposedException();
+        _streamWriter.WriteLine(message);
+    }
+
+    public void Dispose()
+    {
+        if(_isDispoed)return;
+        _streamWriter.Dispose();
+        _isDispoed = true;
+    }
+}
+
+
 public static class CountingStream: Stream{
 
     private readonly Stream _stream;

@@ -1,0 +1,281 @@
+% !TeX program = xelatex
+\documentclass[a4paper,12pt]{article}
+
+% ==========================================
+% Pakiety
+% ==========================================
+\usepackage{fontspec}
+\usepackage[polish,provide=*]{babel}
+\setmainfont{lmroman10-regular.otf}[
+    BoldFont=lmroman10-bold.otf,
+    ItalicFont=lmroman10-italic.otf,
+    BoldItalicFont=lmroman10-bolditalic.otf
+]
+\setmonofont[BoldFont=lmmonolt10-bold.otf,ItalicFont=lmmono10-italic.otf]{lmmono10-regular.otf}
+\usepackage{microtype}
+
+\usepackage[
+    top=2.5cm,
+    bottom=2.5cm,
+    left=3cm,
+    right=3cm
+]{geometry}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+\setlength{\emergencystretch}{3em}
+\pretolerance=200
+\tolerance=2500
+
+% Zapobiega wychodzeniu dlugich wierszy
+% konsoli poza margines.
+\lstset{
+    columns=fullflexible,
+    keepspaces=true,
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false
+}
+
+% ==========================================
+% Dokument
+% ==========================================
+\begin{document}
+
+% ==========================================
+% STRONA TYTUŁOWA
+% ==========================================
+\begin{titlepage}
+    \centering
+
+    \vspace*{1.3cm}
+
+    {\Large\bfseries
+        POLITECHNIKA WARSZAWSKA
+    \par}
+
+    \vspace{0.35cm}
+
+    {\large
+        Wydział Matematyki i Nauk Informacyjnych
+    \par}
+
+    \vspace{2.0cm}
+
+    {\Large\bfseries
+        TRANSMISJA DANYCH
+    \par}
+
+    \vspace{0.45cm}
+
+    {\Large
+        Sprawozdanie z laboratorium nr 3
+    \par}
+
+    \vspace{1.2cm}
+
+    \rule{\textwidth}{0.5pt}
+
+    \vspace{0.65cm}
+
+    {\Huge\bfseries
+        Konfiguracja i analiza protokołu OSPF
+    \par}
+
+    \vspace{0.4cm}
+
+    {\Large
+        Laboratorium sieci IP
+    \par}
+
+    \vspace{0.65cm}
+
+    \rule{\textwidth}{0.5pt}
+
+    \vfill
+
+    {\large\bfseries Autorzy:\par}
+
+    \vspace{0.5cm}
+
+    {\Large Martsin Lazouski\par}
+
+    \vspace{0.25cm}
+
+    {\Large Volodymyr Kamenchuk\par}
+
+    \vspace{1.0cm}
+
+    {\normalsize Data wykonania:\par}
+
+    \vspace{0.2cm}
+
+    {\large 12.02.2026 \par}
+
+    \vspace{1.5cm}
+
+\end{titlepage}
+
+% ==========================================
+% 1. SCHEMAT ADRESOWANIA
+% ==========================================
+\section{Schemat adresowania}
+
+Adresację zaplanowano zgodnie z topologią przedstawioną w instrukcji.
+Dla łącza R1--R2 przeznaczono podsieć \texttt{192.168.11.0/30}.
+Z puli \texttt{192.168.10.0/27} wydzielono pięć podsieci /30,
+po jednej dla każdego pozostałego łącza między routerami.
+Każda z nich zawiera dwa adresy dostępne dla interfejsów.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Łącze} & \textbf{Podsieć} & \textbf{Interfejs A} & \textbf{Interfejs B} \\
+        \midrule
+        R1--R2 & 192.168.11.0/30 & \shortstack[l]{R1 e0/0 \\ 192.168.11.1} & \shortstack[l]{R2 e0/0 \\ 192.168.11.2} \\
+        R2--R3 & 192.168.10.0/30 & \shortstack[l]{R2 e0/2 \\ 192.168.10.1} & \shortstack[l]{R3 e0/2 \\ 192.168.10.2} \\
+        R2--R4 & 192.168.10.4/30 & \shortstack[l]{R2 e0/1 \\ 192.168.10.5} & \shortstack[l]{R4 e0/1 \\ 192.168.10.6} \\
+        R3--R4 & 192.168.10.8/30 & \shortstack[l]{R3 e0/3 \\ 192.168.10.9} & \shortstack[l]{R4 e0/3 \\ 192.168.10.10} \\
+        R3--R5 & 192.168.10.12/30 & \shortstack[l]{R3 e0/0 \\ 192.168.10.13} & \shortstack[l]{R5 e0/0 \\ 192.168.10.14} \\
+        R4--R5 & 192.168.10.16/30 & \shortstack[l]{R4 e0/2 \\ 192.168.10.17} & \shortstack[l]{R5 e0/2 \\ 192.168.10.18} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Plan adresacji łączy fizycznych}
+\end{table}
+
+Dla wszystkich łączy przewidziano maskę \texttt{255.255.255.252} (/30).
+Pozostałe adresy z puli \texttt{192.168.10.0/27} pozostają niewykorzystane.
+
+\subsection{Plan adresacji interfejsów loopback}
+
+Na potrzeby punktu 3.2 instrukcji zaplanowano adresy interfejsów
+\texttt{Loopback0} z puli \texttt{192.168.0.0/29}.
+Dla każdego z nich przyjęto maskę \texttt{255.255.255.255} (/32).
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Router} & \textbf{Interfejs} & \textbf{Adres IP} \\
+        \midrule
+        R1 & Loopback0 & 192.168.0.1/32 \\
+        R2 & Loopback0 & 192.168.0.2/32 \\
+        R3 & Loopback0 & 192.168.0.3/32 \\
+        R4 & Loopback0 & 192.168.0.4/32 \\
+        R5 & Loopback0 & 192.168.0.5/32 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Plan adresacji interfejsów loopback}
+\end{table}
+
+% ==========================================
+% 2. CEL ĆWICZENIA
+% ==========================================
+\section{Cel ćwiczenia}
+
+Celem ćwiczenia jest zapoznanie się z konfiguracją routerów Cisco
+oraz działaniem protokołu routingu OSPF. Pierwszy etap obejmuje
+konfigurację adresacji IPv4, sprawdzenie połączeń między routerami
+oraz analizę początkowych tablic routingu.
+
+\section{Środowisko laboratoryjne}
+
+Środowisko laboratoryjne obejmuje pięć emulowanych routerów Cisco 3600
+(R1--R5), pracujących pod kontrolą systemu Cisco IOS.
+Topologia sieci jest stała, a dostęp do konsol odbywa się zdalnie.
+
+% ==========================================
+% 3.1 INSTRUKCJI
+% ==========================================
+\section{Podstawowa konfiguracja urządzeń}
+
+\subsection{Konfiguracja interfejsów}
+
+Interfejsom fizycznym należy przypisać adresy zgodnie z planem
+adresacji i uruchomić je poleceniem \texttt{no shutdown}.
+Poniżej przedstawiono plan konfiguracji interfejsu R1:
+
+\begin{lstlisting}[basicstyle=\ttfamily\small]
+configure terminal
+interface Ethernet0/0
+ip address 192.168.11.1 255.255.255.252
+no shutdown
+end
+\end{lstlisting}
+
+% Po wykonaniu ćwiczenia uzupełnić opis rzeczywistej konfiguracji.
+
+\subsection{Weryfikacja połączeń}
+
+Do weryfikacji stanu interfejsów i wykrycia sąsiadów na każdym
+routerze należy wykonać polecenia:
+
+\begin{lstlisting}
+show ip interface brief
+show cdp neighbors
+\end{lstlisting}
+
+Polecenie \texttt{show cdp neighbors} pozwala sprawdzić
+bezpośrednie połączenia z urządzeniami obsługującymi CDP.
+Nie potwierdza jednak poprawności adresacji IP.
+
+\textit{Do uzupełnienia: wyniki i ocena zgodności sąsiedztw z topologią.}
+
+\subsection{Analiza początkowych tablic routingu}
+
+Na każdym routerze, przed uruchomieniem OSPF, należy wykonać
+polecenie \texttt{show ip route}.
+
+\subsubsection*{Router R1}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+% Wklej pelny wynik show ip route z R1.
+\end{lstlisting}
+
+\subsubsection*{Router R2}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+% Wklej pelny wynik show ip route z R2.
+\end{lstlisting}
+
+\subsubsection*{Router R3}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+% Wklej pelny wynik show ip route z R3.
+\end{lstlisting}
+
+\subsubsection*{Router R4}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+% Wklej pelny wynik show ip route z R4.
+\end{lstlisting}
+
+\subsubsection*{Router R5}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+% Wklej pelny wynik show ip route z R5.
+\end{lstlisting}
+
+\subsubsection*{Interpretacja wyników}
+
+Wpisy oznaczone literą \texttt{C} (Connected) odpowiadają
+sieciom bezpośrednio podłączonym do aktywnych interfejsów routera.
+W wersjach IOS, które wyświetlają wpisy \texttt{L} (Local),
+oznaczają one lokalne adresy IPv4 interfejsów z maską /32.
+
+\textit{Do uzupełnienia: interpretacja rzeczywistych wpisów
+w tablicach routingu R1--R5 oraz ocena osiągalności sieci
+przed konfiguracją protokołu OSPF.}
+
+\end{document}

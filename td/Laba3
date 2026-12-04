@@ -1,0 +1,2175 @@
+% !TeX program = xelatex
+\documentclass[a4paper,12pt]{article}
+
+% ==========================================
+% Pakiety
+% ==========================================
+\usepackage{fontspec}
+\usepackage[polish,provide=*]{babel}
+\setmainfont{lmroman10-regular.otf}[
+    BoldFont=lmroman10-bold.otf,
+    ItalicFont=lmroman10-italic.otf,
+    BoldItalicFont=lmroman10-bolditalic.otf
+]
+\setmonofont[BoldFont=lmmonolt10-bold.otf,ItalicFont=lmmono10-italic.otf]{lmmono10-regular.otf}
+\usepackage{microtype}
+
+\usepackage[
+    top=2.5cm,
+    bottom=2.5cm,
+    left=3cm,
+    right=3cm
+]{geometry}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+\setlength{\emergencystretch}{3em}
+\pretolerance=200
+\tolerance=2500
+
+% Zapobiega wychodzeniu dlugich wierszy
+% konsoli poza margines.
+\lstset{
+    columns=fullflexible,
+    keepspaces=true,
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    basicstyle=\ttfamily\footnotesize,
+    aboveskip=0.5em,
+    belowskip=0.5em
+}
+
+% ==========================================
+% Dokument
+% ==========================================
+\renewcommand{\thesection}{3.\arabic{section}}
+
+\begin{document}
+
+% ==========================================
+% STRONA TYTUŁOWA
+% ==========================================
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+    \centering
+
+    \vspace*{1.3cm}
+
+    {\Large\bfseries
+        POLITECHNIKA WARSZAWSKA
+    \par}
+
+    \vspace{0.35cm}
+
+    {\large
+        Wydział Matematyki i Nauk Informacyjnych
+    \par}
+
+    \vspace{2.0cm}
+
+    {\Large\bfseries
+        TRANSMISJA DANYCH
+    \par}
+
+    \vspace{0.45cm}
+
+    {\Large
+        Sprawozdanie z laboratorium nr 3
+    \par}
+
+    \vspace{1.2cm}
+
+    \rule{\textwidth}{0.5pt}
+
+    \vspace{0.65cm}
+
+    {\Huge\bfseries
+        Konfiguracja i analiza protokołu OSPF
+    \par}
+
+    \vspace{0.4cm}
+
+    {\Large
+        Laboratorium sieci IP
+    \par}
+
+    \vspace{0.65cm}
+
+    \rule{\textwidth}{0.5pt}
+
+    \vfill
+
+    {\large\bfseries Autorzy:\par}
+
+    \vspace{0.5cm}
+
+    {\Large Martsin Lazouski\par}
+
+    \vspace{0.25cm}
+
+    {\Large Volodymyr Kamenchuk\par}
+
+    \vspace{1.0cm}
+
+    {\normalsize Data wykonania:\par}
+
+    \vspace{0.2cm}
+
+    {\large 02.12.2026 \par}
+
+    \vspace{1.5cm}
+
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ==========================================
+% CZĘŚĆ 3.1 INSTRUKCJI
+% ==========================================
+\section{Podstawowa konfiguracja urządzenia}
+\subsection*{Schemat adresowania}
+
+Adresację przyjęto zgodnie z punktem 3.1 instrukcji laboratoryjnej.
+Łącze R1--R2 korzysta z podsieci \texttt{192.168.11.0/30}.
+Dla pozostałych pięciu łączy wydzielono podsieci /30 z puli
+\texttt{192.168.10.0/27}. Maska \texttt{255.255.255.252} zapewnia
+w każdej podsieci cztery adresy: adres sieci, dwa adresy interfejsów
+oraz adres rozgłoszeniowy. Adresów sieci i rozgłoszeniowego
+nie przypisuje się interfejsom.
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Łącze} & \textbf{Podsieć} & \textbf{Interfejs A} & \textbf{Interfejs B} \\
+        \midrule
+        R1--R2 & 192.168.11.0/30 & \shortstack[l]{R1 e0/0 \\ 192.168.11.1} & \shortstack[l]{R2 e0/0 \\ 192.168.11.2} \\
+        R2--R3 & 192.168.10.0/30 & \shortstack[l]{R2 e0/2 \\ 192.168.10.1} & \shortstack[l]{R3 e0/2 \\ 192.168.10.2} \\
+        R2--R4 & 192.168.10.4/30 & \shortstack[l]{R2 e0/1 \\ 192.168.10.5} & \shortstack[l]{R4 e0/1 \\ 192.168.10.6} \\
+        R3--R4 & 192.168.10.8/30 & \shortstack[l]{R3 e0/3 \\ 192.168.10.9} & \shortstack[l]{R4 e0/3 \\ 192.168.10.10} \\
+        R3--R5 & 192.168.10.12/30 & \shortstack[l]{R3 e0/0 \\ 192.168.10.13} & \shortstack[l]{R5 e0/0 \\ 192.168.10.14} \\
+        R4--R5 & 192.168.10.16/30 & \shortstack[l]{R4 e0/2 \\ 192.168.10.17} & \shortstack[l]{R5 e0/2 \\ 192.168.10.18} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Plan adresacji interfejsów fizycznych; e0/x oznacza Ethernet0/x}
+    \label{tab:adresacja}
+\end{table}
+
+Podsieć /27 obejmuje adresy \texttt{192.168.10.0--192.168.10.31}
+i można ją podzielić na osiem podsieci /30. W projekcie wykorzystano
+pięć z nich, czyli 20 adresów, z czego 10 to adresy interfejsów.
+Niewykorzystane pozostają podsieci \texttt{192.168.10.20/30},
+\texttt{192.168.10.24/30} oraz \texttt{192.168.10.28/30}.
+Podsieć R1--R2 ma adres rozgłoszeniowy \texttt{192.168.11.3};
+adresy rozgłoszeniowe pozostałych podsieci to odpowiednio
+\texttt{192.168.10.3}, \texttt{.7}, \texttt{.11}, \texttt{.15} i \texttt{.19}.
+
+\subsubsection*{Plan adresacji interfejsów loopback}
+
+Na potrzeby etapu 3.2 przyjęto adresy \texttt{Loopback0}
+z puli \texttt{192.168.0.0/29}. Każdy interfejs otrzyma maskę /32
+(\texttt{255.255.255.255}). W części 3.1 interfejsy loopback
+nie są jeszcze tworzone; ich konfiguracja należy do punktu 3.2 instrukcji.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Router} & \textbf{Interfejs} & \textbf{Adres IP} \\
+        \midrule
+        R1 & Loopback0 & 192.168.0.1/32 \\
+        R2 & Loopback0 & 192.168.0.2/32 \\
+        R3 & Loopback0 & 192.168.0.3/32 \\
+        R4 & Loopback0 & 192.168.0.4/32 \\
+        R5 & Loopback0 & 192.168.0.5/32 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Plan adresacji interfejsów loopback do części 3.2}
+\end{table}
+
+\subsection*{Cel i zakres ćwiczenia}
+
+Celem pierwszego etapu było przygotowanie adresacji IPv4, konfiguracja
+interfejsów routerów, sprawdzenie bezpośrednich połączeń oraz analiza
+tablic routingu przed uruchomieniem OSPF. Środowisko obejmuje pięć
+emulowanych routerów Cisco 3600 z systemem Cisco IOS. Połączenia
+między interfejsami odpowiadają rysunkowi 1 instrukcji; topologia
+pozostaje stała.
+
+\textbf{Podstawa opracowania.} Raport opracowano na podstawie
+instrukcji i pięciu zapisów konsoli: \texttt{R1.txt}--\texttt{R5.txt}.
+Wydruki w raporcie pochodzą z tych plików. Powtarzające się odczyty
+pominięto, a wybrane wyniki zachowano bez poprawiania adresów,
+metryk, wieku lub numerów sekwencyjnych LSA. Braki w rejestracji
+oraz wykorzystanie późniejszego pomiaru oznaczono w treści.
+
+\subsection*{Konfiguracja interfejsów fizycznych}
+
+Interfejsom przypisano adresy i maski z tabeli~\ref{tab:adresacja}
+poleceniem \texttt{ip address}, a następnie aktywowano je za pomocą
+\texttt{no shutdown}. Poniżej przedstawiono przykład konfiguracji R1.
+
+\subsubsection*{Router R1}
+\begin{lstlisting}
+enable
+configure terminal
+interface Ethernet0/0
+ ip address 192.168.11.1 255.255.255.252
+ no shutdown
+end
+\end{lstlisting}
+
+Na tym etapie konfiguracja obejmuje wyłącznie interfejsy fizyczne.
+Nie wymaga dodawania tras statycznych ani uruchamiania procesu OSPF.
+
+\subsection*{Weryfikacja konfiguracji i połączeń}
+
+\subsubsection*{Stan interfejsów i sąsiedztwa CDP}
+
+Na każdym routerze weryfikację przeprowadza się w trybie
+uprzywilejowanym za pomocą poleceń:
+\begin{lstlisting}
+show ip interface brief
+show cdp neighbors
+\end{lstlisting}
+
+Pierwsze polecenie pozwala porównać adresy z planem oraz sprawdzić
+kolumny \texttt{Status} i \texttt{Protocol}. Dla skonfigurowanych,
+prawidłowo działających połączeń oczekiwany jest stan
+\texttt{up/up}. Stan \texttt{administratively down} oznacza
+administracyjne wyłączenie interfejsu. Samo \texttt{no shutdown}
+nie gwarantuje jeszcze działania całego połączenia.
+
+Polecenie \texttt{show cdp neighbors} służy do sprawdzenia
+bezpośrednich sąsiadów na poziomie warstwy łącza danych.
+Pola \texttt{Local Intrfce} i \texttt{Port ID} wskazują odpowiednio
+port lokalny i port sąsiada. Oczekiwane powiązania przedstawia
+tabela~\ref{tab:cdp}. Po aktywacji łączy informacje CDP mogą
+pojawić się z opóźnieniem.
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\textwidth}{@{}llX@{}}
+        \toprule
+        \textbf{Router} & \textbf{Liczba sąsiadów} & \textbf{Port lokalny -- sąsiad i jego port} \\
+        \midrule
+        R1 & 1 & e0/0 -- R2 e0/0 \\
+        R2 & 3 & e0/0 -- R1 e0/0; e0/1 -- R4 e0/1; e0/2 -- R3 e0/2 \\
+        R3 & 3 & e0/0 -- R5 e0/0; e0/2 -- R2 e0/2; e0/3 -- R4 e0/3 \\
+        R4 & 3 & e0/1 -- R2 e0/1; e0/2 -- R5 e0/2; e0/3 -- R3 e0/3 \\
+        R5 & 2 & e0/0 -- R3 e0/0; e0/2 -- R4 e0/2 \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Oczekiwane sąsiedztwa CDP na podstawie topologii}
+    \label{tab:cdp}
+\end{table}
+
+CDP nie potwierdza zgodności adresów i masek IPv4. Sąsiad może
+być widoczny mimo błędnej konfiguracji IP. Dlatego wyniki należy
+porównać z \texttt{show ip interface brief}, a adresację sprawdzić
+dodatkowo próbą \texttt{ping} do drugiego końca każdego łącza.
+
+\subsubsection*{Zarejestrowane sąsiedztwa}
+Wyniki wszystkich pięciu routerów potwierdzają porty i sąsiadów
+z tabeli~\ref{tab:cdp}. R1 ma jednego sąsiada, R2--R4 po trzech,
+a R5 dwóch. Sąsiedztwa odpowiadają topologii z instrukcji.
+
+\subsubsection*{R1 -- show cdp neighbors}
+% Źródło: R1.txt, od wiersza 105.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R1#show cdp neighbors
+Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
+                  S - Switch, H - Host, I - IGMP, r - Repeater
+
+Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+R2               Eth 0/0            134        R S I      3640      Eth 0/0
+\end{lstlisting}
+
+\subsubsection*{R2 -- show cdp neighbors}
+% Źródło: R2.txt, od wiersza 107.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R2#show cdp neighbors
+Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
+                  S - Switch, H - Host, I - IGMP, r - Repeater
+
+Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+R3               Eth 0/2            125        R S I      3640      Eth 0/2
+R1               Eth 0/0            165        R S I      3640      Eth 0/0
+R4               Eth 0/1            133        R S I      3640      Eth 0/1
+\end{lstlisting}
+
+\subsubsection*{R3 -- show cdp neighbors}
+% Źródło: R3.txt, od wiersza 104.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R3#show cdp neighbors
+Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
+                  S - Switch, H - Host, I - IGMP, r - Repeater
+
+Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+R2               Eth 0/2            165        R S I      3640      Eth 0/2
+R4               Eth 0/3            175        R S I      3640      Eth 0/3
+R5               Eth 0/0            175        R S I      3640      Eth 0/0
+\end{lstlisting}
+
+\subsubsection*{R4 -- show cdp neighbors}
+% Źródło: R4.txt, od wiersza 164.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R4#show cdp neighbors
+Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
+                  S - Switch, H - Host, I - IGMP, r - Repeater
+
+Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+R2               Eth 0/1            144        R S I      3640      Eth 0/1
+R3               Eth 0/3            165        R S I      3640      Eth 0/3
+R5               Eth 0/2            154        R S I      3640      Eth 0/2
+\end{lstlisting}
+
+\subsubsection*{R5 -- show cdp neighbors}
+% Źródło: R5.txt, od wiersza 100.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R5#show cdp neighbors
+Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
+                  S - Switch, H - Host, I - IGMP, r - Repeater
+
+Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+R3               Eth 0/0            136        R S I      3640      Eth 0/0
+R4               Eth 0/2            154        R S I      3640      Eth 0/2
+\end{lstlisting}
+
+W początkowej konfiguracji R4 omyłkowo użyto adresów przeznaczonych
+dla R3. W tym samym zapisie skorygowano adresy, usunięto adres
+z nieużywanego Ethernet0/0 i wyłączono ten port. Poniższy odczyt
+potwierdza już poprawne adresy i stan \texttt{up/up} trzech łączy R4.
+
+\subsubsection*{R4 -- show ip int brief}
+% Źródło: R4.txt, od wiersza 153.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R4#show ip int brief
+Interface                  IP-Address      OK? Method Status                Protocol
+Ethernet0/0                unassigned      YES manual administratively down down    
+Ethernet0/1                192.168.10.6    YES manual up                    up      
+Ethernet0/2                192.168.10.17   YES manual up                    up      
+Ethernet0/3                192.168.10.10   YES manual up                    up      
+\end{lstlisting}
+
+
+
+\subsection*{Początkowe tablice routingu}
+
+Przed uruchomieniem OSPF na każdym routerze wykonano
+\texttt{show ip route}. Wyniki zamieszczono poniżej.
+
+\subsubsection*{Wydruki z routerów}
+
+Poniżej zamieszczono pełne utrwalone wyniki \texttt{show ip route}
+przed utworzeniem interfejsów loopback i uruchomieniem OSPF.
+Zawierają odpowiednio 1, 3, 3, 3 i 2 wpisy Connected, zgodnie
+z planem adresacji. Na każdym routerze brama ostatniej szansy
+jest nieustawiona. IOS 12.4(25d) w tych wydrukach nie pokazuje
+oddzielnych wpisów Local oznaczonych literą \texttt{L}.
+
+\subsubsection*{R1 -- show ip route}
+% Źródło: R1.txt, od wiersza 111.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R1#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.11.0/30 is subnetted, 1 subnets
+C       192.168.11.0 is directly connected, Ethernet0/0
+\end{lstlisting}
+
+\subsubsection*{R2 -- show ip route}
+% Źródło: R2.txt, od wiersza 116.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R2#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 2 subnets
+C       192.168.10.0 is directly connected, Ethernet0/2
+C       192.168.10.4 is directly connected, Ethernet0/1
+     192.168.11.0/30 is subnetted, 1 subnets
+C       192.168.11.0 is directly connected, Ethernet0/0
+\end{lstlisting}
+
+\subsubsection*{R3 -- show ip route}
+% Źródło: R3.txt, od wiersza 115.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R3#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 3 subnets
+C       192.168.10.0 is directly connected, Ethernet0/2
+C       192.168.10.8 is directly connected, Ethernet0/3
+C       192.168.10.12 is directly connected, Ethernet0/0
+\end{lstlisting}
+
+\subsubsection*{R4 -- show ip route}
+% Źródło: R4.txt, od wiersza 174.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R4#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 3 subnets
+C       192.168.10.4 is directly connected, Ethernet0/1
+C       192.168.10.8 is directly connected, Ethernet0/3
+C       192.168.10.16 is directly connected, Ethernet0/2
+\end{lstlisting}
+
+\subsubsection*{R5 -- show ip route}
+% Źródło: R5.txt, od wiersza 115.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R5#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 2 subnets
+C       192.168.10.12 is directly connected, Ethernet0/0
+C       192.168.10.16 is directly connected, Ethernet0/2
+\end{lstlisting}
+
+\subsubsection*{Znaczenie wpisów}
+
+\textbf{C -- Connected.} Wpis oznacza podsieć bezpośrednio
+podłączoną do aktywnego interfejsu. Przykładowo, dla R2 podsieć
+\texttt{192.168.10.4/30} jest osiągalna przez \texttt{Ethernet0/1}.
+Router nie potrzebuje do tego wpisu protokołu routingu ani adresu
+następnego routera. Trasa podłączona jest instalowana, gdy interfejs
+ma odpowiednią adresację i działa w stanie \texttt{up/up}.
+
+\textbf{L -- Local.} W wersjach IOS pokazujących trasy lokalne
+wpis /32 odpowiada własnemu adresowi interfejsu routera i służy
+do dostarczania pakietów do niego samego. Przykładem byłby adres
+\texttt{192.168.10.5/32} na R2. Starsze wersje IOS mogą nie wyświetlać
+oddzielnych wpisów \texttt{L}; ich brak sam w sobie nie świadczy
+o błędnej konfiguracji.
+
+\textbf{Nagłówki grup adresów.} Wiersz informujący, że sieć jest
+podzielona na podsieci, grupuje wpisy w wydruku.
+Nie stanowi dodatkowej trasy i nie oznacza, że router zna
+wszystkie podsieci danej puli.
+
+\textbf{Brama ostatniej szansy.} Przy braku trasy domyślnej
+oczekiwany jest komunikat \texttt{Gateway of last resort is not set}.
+Oznacza on brak drogi zastępczej dla celu, do którego nie pasuje
+żaden wpis tablicy.
+
+Na tym etapie, przy braku wcześniejszej konfiguracji, nie oczekuje
+się tras oznaczonych \texttt{O} (OSPF), \texttt{R} (RIP) ani
+\texttt{S} (tras statycznych). Ich obecność wymaga wyjaśnienia
+na podstawie faktycznej konfiguracji urządzenia.
+
+\subsubsection*{Osiągalność przed uruchomieniem OSPF}
+
+Każdy router zna jedynie podsieci własnych aktywnych interfejsów.
+Na przykład R1 ma trasę do \texttt{192.168.11.0/30}, więc może
+komunikować się z interfejsem R2 o adresie \texttt{192.168.11.2}.
+Nie ma jednak trasy do \texttt{192.168.10.12/30}, w której
+znajduje się adres \texttt{192.168.10.14} routera R5.
+Bez tras statycznych, trasy domyślnej lub protokołu routingu
+nie należy oczekiwać skutecznej komunikacji R1--R5.
+
+Osiągalność dotyczy konkretnego adresu interfejsu. Fakt, że R1
+osiąga adres R2 na wspólnym łączu, nie oznacza osiągalności
+pozostałych adresów R2. Ponadto skuteczna wymiana pakietów wymaga
+trasy zarówno do adresu docelowego, jak i z powrotem do źródła.
+Sama obecność połączeń fizycznych w całej topologii nie zapewnia
+jeszcze takiej informacji o routingu.
+
+\subsection*{Wnioski}
+
+Przyjęty podział puli adresowej spełnia wymagania części 3.1:
+każde łącze ma odrębną podsieć /30, każdy interfejs ma unikalny
+adres, a łącze R1--R2 wykorzystuje wydzieloną pulę.
+Plan pozostawia trzy wolne podsieci /30 w zakresie
+\texttt{192.168.10.0/27}.
+
+Weryfikacja wymaga połączenia trzech informacji: stanu interfejsów,
+sąsiedztw CDP oraz osiągalności adresów IPv4. Każda z nich dotyczy
+innego aspektu konfiguracji. Początkowe tablice routingu powinny
+zawierać trasy do bezpośrednio podłączonych sieci, co umożliwia
+komunikację na pojedynczych łączach. Dla komunikacji między
+odległymi podsieciami potrzebne są dodatkowe trasy; ich uzyskanie
+przez OSPF jest przedmiotem dalszych części ćwiczenia.
+
+Zebrane wydruki CDP i początkowych tablic routingu potwierdzają
+zgodność bezpośrednich połączeń i podłączonych podsieci z planem.
+
+\section{Wstępna konfiguracja protokołu OSPF}
+
+Na wszystkich routerach utworzono interfejs \texttt{Loopback0}
+z adresami podanymi w planie i maską /32. Następnie uruchomiono
+proces \texttt{ospf 1}, przypisując podsieci łączy fizycznych
+do obszaru 0. Zastosowano maskę wildcard \texttt{0.0.0.3}
+odpowiadającą podsieci /30. Przykład z konfiguracji R2:
+\begin{lstlisting}
+interface Loopback0
+ ip address 192.168.0.2 255.255.255.255
+router ospf 1
+ network 192.168.11.0 0.0.0.3 area 0
+ network 192.168.10.0 0.0.0.3 area 0
+ network 192.168.10.4 0.0.0.3 area 0
+\end{lstlisting}
+
+\subsection*{Identyfikatory routerów i stan procesu}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+Router & Router ID & Proces & Interfejsy w area 0 \\
+\midrule
+R1 & 192.168.0.1 & 1 & 1 \\
+R2 & 192.168.0.2 & 1 & 3 \\
+R3 & 192.168.0.3 & 1 & 3 \\
+R4 & 192.168.0.4 & 1 & 3 \\
+R5 & 192.168.0.5 & 1 & 2 \\
+\bottomrule
+\end{tabular}
+\caption{Parametry potwierdzone przez show ip ospf przed zmianą typów sieci}
+\end{table}
+
+Identyfikatory odpowiadają adresom Loopback0 utworzonym przed
+startem OSPF. W każdym odczycie widoczny jest jeden normalny
+obszar BACKBONE(0), brak zewnętrznych LSA oraz 11 LSA w obszarze.
+Jest to stan przed częścią 3.3, kiedy wszystkie sześć segmentów
+Ethernet ma jeszcze typ broadcast.
+
+W faktycznej konfiguracji adresów loopback nie objęto poleceniami
+\texttt{network}. Służą one jako Router ID, lecz ich prefiksy /32
+nie są rozgłaszane. Potwierdzają to tablice: każdy router ma
+własną trasę Connected do Loopback0, ale nie ma tras OSPF
+do pozostałych adresów \texttt{192.168.0.x}.
+
+\subsection*{Wydruki show ip ospf}
+
+\subsubsection*{R1 -- show ip ospf}
+% Źródło: R1.txt, od wiersza 154.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R1#show ip ospf
+ Routing Process "ospf 1" with ID 192.168.0.1
+ Start time: 01:27:29.156, Time elapsed: 00:09:13.316
+ Supports only single TOS(TOS0) routes
+ Supports opaque LSA
+ Supports Link-local Signaling (LLS)
+ Supports area transit capability
+ Router is not originating router-LSAs with maximum metric
+ Initial SPF schedule delay 5000 msecs
+ Minimum hold time between two consecutive SPFs 10000 msecs
+ Maximum wait time between two consecutive SPFs 10000 msecs
+ Incremental-SPF disabled
+ Minimum LSA interval 5 secs
+ Minimum LSA arrival 1000 msecs
+ LSA group pacing timer 240 secs
+ Interface flood pacing timer 33 msecs
+ Retransmission pacing timer 66 msecs
+ Number of external LSA 0. Checksum Sum 0x000000
+ Number of opaque AS LSA 0. Checksum Sum 0x000000
+ Number of DCbitless external and opaque AS LSA 0
+ Number of DoNotAge external and opaque AS LSA 0
+ Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+ Number of areas transit capable is 0
+ External flood list length 0
+    Area BACKBONE(0)
+        Number of interfaces in this area is 1
+        Area has no authentication
+        SPF algorithm last executed 00:00:26.220 ago
+        SPF algorithm executed 7 times
+        Area ranges are
+        Number of LSA 11. Checksum Sum 0x052108
+        Number of opaque link LSA 0. Checksum Sum 0x000000
+        Number of DCbitless LSA 0
+        Number of indication LSA 0
+        Number of DoNotAge LSA 0
+        Flood list length 0
+\end{lstlisting}
+
+\subsubsection*{R2 -- show ip ospf}
+% Źródło: R2.txt, od wiersza 180.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R2#show ip ospf
+ Routing Process "ospf 1" with ID 192.168.0.2
+ Start time: 01:34:13.388, Time elapsed: 00:02:53.328
+ Supports only single TOS(TOS0) routes
+ Supports opaque LSA
+ Supports Link-local Signaling (LLS)
+ Supports area transit capability
+ Router is not originating router-LSAs with maximum metric
+ Initial SPF schedule delay 5000 msecs
+ Minimum hold time between two consecutive SPFs 10000 msecs
+ Maximum wait time between two consecutive SPFs 10000 msecs
+ Incremental-SPF disabled
+ Minimum LSA interval 5 secs
+ Minimum LSA arrival 1000 msecs
+ LSA group pacing timer 240 secs
+ Interface flood pacing timer 33 msecs
+ Retransmission pacing timer 66 msecs
+ Number of external LSA 0. Checksum Sum 0x000000
+ Number of opaque AS LSA 0. Checksum Sum 0x000000
+ Number of DCbitless external and opaque AS LSA 0
+ Number of DoNotAge external and opaque AS LSA 0
+ Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+ Number of areas transit capable is 0
+ External flood list length 0
+    Area BACKBONE(0)
+        Number of interfaces in this area is 3
+        Area has no authentication
+        SPF algorithm last executed 00:00:59.168 ago
+        SPF algorithm executed 7 times
+        Area ranges are
+        Number of LSA 11. Checksum Sum 0x052108
+        Number of opaque link LSA 0. Checksum Sum 0x000000
+        Number of DCbitless LSA 0
+        Number of indication LSA 0
+        Number of DoNotAge LSA 0
+        Flood list length 0
+\end{lstlisting}
+
+\subsubsection*{R3 -- show ip ospf}
+% Źródło: R3.txt, od wiersza 149.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R3#show ip ospf
+ Routing Process "ospf 1" with ID 192.168.0.3
+ Start time: 01:34:30.204, Time elapsed: 00:06:12.388
+ Supports only single TOS(TOS0) routes
+ Supports opaque LSA
+ Supports Link-local Signaling (LLS)
+ Supports area transit capability
+ Router is not originating router-LSAs with maximum metric
+ Initial SPF schedule delay 5000 msecs
+ Minimum hold time between two consecutive SPFs 10000 msecs
+ Maximum wait time between two consecutive SPFs 10000 msecs
+ Incremental-SPF disabled
+ Minimum LSA interval 5 secs
+ Minimum LSA arrival 1000 msecs
+ LSA group pacing timer 240 secs
+ Interface flood pacing timer 33 msecs
+ Retransmission pacing timer 66 msecs
+ Number of external LSA 0. Checksum Sum 0x000000
+ Number of opaque AS LSA 0. Checksum Sum 0x000000
+ Number of DCbitless external and opaque AS LSA 0
+ Number of DoNotAge external and opaque AS LSA 0
+ Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+ Number of areas transit capable is 0
+ External flood list length 0
+    Area BACKBONE(0)
+        Number of interfaces in this area is 3
+        Area has no authentication
+        SPF algorithm last executed 00:04:39.716 ago
+        SPF algorithm executed 6 times
+        Area ranges are
+        Number of LSA 11. Checksum Sum 0x052108
+        Number of opaque link LSA 0. Checksum Sum 0x000000
+        Number of DCbitless LSA 0
+        Number of indication LSA 0
+        Number of DoNotAge LSA 0
+        Flood list length 0
+\end{lstlisting}
+
+\subsubsection*{R4 -- show ip ospf}
+% Źródło: R4.txt, od wiersza 210.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R4#show ip ospf
+ Routing Process "ospf 1" with ID 192.168.0.4
+ Start time: 01:29:05.772, Time elapsed: 00:06:00.292
+ Supports only single TOS(TOS0) routes
+ Supports opaque LSA
+ Supports Link-local Signaling (LLS)
+ Supports area transit capability
+ Router is not originating router-LSAs with maximum metric
+ Initial SPF schedule delay 5000 msecs
+ Minimum hold time between two consecutive SPFs 10000 msecs
+ Maximum wait time between two consecutive SPFs 10000 msecs
+ Incremental-SPF disabled
+ Minimum LSA interval 5 secs
+ Minimum LSA arrival 1000 msecs
+ LSA group pacing timer 240 secs
+ Interface flood pacing timer 33 msecs
+ Retransmission pacing timer 66 msecs
+ Number of external LSA 0. Checksum Sum 0x000000
+ Number of opaque AS LSA 0. Checksum Sum 0x000000
+ Number of DCbitless external and opaque AS LSA 0
+ Number of DoNotAge external and opaque AS LSA 0
+ Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+ Number of areas transit capable is 0
+ External flood list length 0
+    Area BACKBONE(0)
+        Number of interfaces in this area is 3
+        Area has no authentication
+        SPF algorithm last executed 00:05:08.156 ago
+        SPF algorithm executed 4 times
+        Area ranges are
+        Number of LSA 11. Checksum Sum 0x052108
+        Number of opaque link LSA 0. Checksum Sum 0x000000
+        Number of DCbitless LSA 0
+        Number of indication LSA 0
+        Number of DoNotAge LSA 0
+        Flood list length 0
+\end{lstlisting}
+
+\subsubsection*{R5 -- show ip ospf}
+% Źródło: R5.txt, od wiersza 153.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R5#show ip ospf
+ Routing Process "ospf 1" with ID 192.168.0.5
+ Start time: 01:26:11.376, Time elapsed: 00:05:55.200
+ Supports only single TOS(TOS0) routes
+ Supports opaque LSA
+ Supports Link-local Signaling (LLS)
+ Supports area transit capability
+ Router is not originating router-LSAs with maximum metric
+ Initial SPF schedule delay 5000 msecs
+ Minimum hold time between two consecutive SPFs 10000 msecs
+ Maximum wait time between two consecutive SPFs 10000 msecs
+ Incremental-SPF disabled
+ Minimum LSA interval 5 secs
+ Minimum LSA arrival 1000 msecs
+ LSA group pacing timer 240 secs
+ Interface flood pacing timer 33 msecs
+ Retransmission pacing timer 66 msecs
+ Number of external LSA 0. Checksum Sum 0x000000
+ Number of opaque AS LSA 0. Checksum Sum 0x000000
+ Number of DCbitless external and opaque AS LSA 0
+ Number of DoNotAge external and opaque AS LSA 0
+ Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+ Number of areas transit capable is 0
+ External flood list length 0
+    Area BACKBONE(0)
+        Number of interfaces in this area is 2
+        Area has no authentication
+        SPF algorithm last executed 00:05:50.880 ago
+        SPF algorithm executed 2 times
+        Area ranges are
+        Number of LSA 11. Checksum Sum 0x052108
+        Number of opaque link LSA 0. Checksum Sum 0x000000
+        Number of DCbitless LSA 0
+        Number of indication LSA 0
+        Number of DoNotAge LSA 0
+        Flood list length 0
+\end{lstlisting}
+
+\subsection*{Tablice routingu po uruchomieniu OSPF}
+
+\subsubsection*{R1 -- show ip route}
+% Źródło: R1.txt, od wiersza 206.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R1#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 5 subnets
+O       192.168.10.0 [110/20] via 192.168.11.2, 00:00:29, Ethernet0/0
+O       192.168.10.4 [110/20] via 192.168.11.2, 00:00:29, Ethernet0/0
+O       192.168.10.8 [110/30] via 192.168.11.2, 00:00:29, Ethernet0/0
+O       192.168.10.12 [110/30] via 192.168.11.2, 00:00:29, Ethernet0/0
+O       192.168.10.16 [110/30] via 192.168.11.2, 00:00:29, Ethernet0/0
+     192.168.11.0/30 is subnetted, 1 subnets
+C       192.168.11.0 is directly connected, Ethernet0/0
+     192.168.0.0/32 is subnetted, 1 subnets
+C       192.168.0.1 is directly connected, Loopback0
+\end{lstlisting}
+
+\subsubsection*{R2 -- show ip route}
+% Źródło: R2.txt, od wiersza 228.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R2#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 5 subnets
+C       192.168.10.0 is directly connected, Ethernet0/2
+C       192.168.10.4 is directly connected, Ethernet0/1
+O       192.168.10.8 [110/20] via 192.168.10.6, 00:01:01, Ethernet0/1
+                     [110/20] via 192.168.10.2, 00:01:01, Ethernet0/2
+O       192.168.10.12 [110/20] via 192.168.10.2, 00:01:01, Ethernet0/2
+O       192.168.10.16 [110/20] via 192.168.10.6, 00:01:01, Ethernet0/1
+     192.168.11.0/30 is subnetted, 1 subnets
+C       192.168.11.0 is directly connected, Ethernet0/0
+     192.168.0.0/32 is subnetted, 1 subnets
+C       192.168.0.2 is directly connected, Loopback0
+\end{lstlisting}
+
+\subsubsection*{R3 -- show ip route}
+% Źródło: R3.txt, od wiersza 201.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R3#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 5 subnets
+C       192.168.10.0 is directly connected, Ethernet0/2
+O       192.168.10.4 [110/20] via 192.168.10.10, 00:04:43, Ethernet0/3
+                     [110/20] via 192.168.10.1, 00:04:43, Ethernet0/2
+C       192.168.10.8 is directly connected, Ethernet0/3
+C       192.168.10.12 is directly connected, Ethernet0/0
+O       192.168.10.16 [110/20] via 192.168.10.14, 00:04:43, Ethernet0/0
+                      [110/20] via 192.168.10.10, 00:04:43, Ethernet0/3
+     192.168.11.0/30 is subnetted, 1 subnets
+O       192.168.11.0 [110/20] via 192.168.10.1, 00:04:44, Ethernet0/2
+     192.168.0.0/32 is subnetted, 1 subnets
+C       192.168.0.3 is directly connected, Loopback0
+\end{lstlisting}
+
+\subsubsection*{R4 -- show ip route}
+% Źródło: R4.txt, od wiersza 253.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R4#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 5 subnets
+O       192.168.10.0 [110/20] via 192.168.10.9, 00:05:12, Ethernet0/3
+                     [110/20] via 192.168.10.5, 00:05:12, Ethernet0/1
+C       192.168.10.4 is directly connected, Ethernet0/1
+C       192.168.10.8 is directly connected, Ethernet0/3
+O       192.168.10.12 [110/20] via 192.168.10.18, 00:05:12, Ethernet0/2
+                      [110/20] via 192.168.10.9, 00:05:12, Ethernet0/3
+C       192.168.10.16 is directly connected, Ethernet0/2
+     192.168.11.0/30 is subnetted, 1 subnets
+O       192.168.11.0 [110/20] via 192.168.10.5, 00:05:14, Ethernet0/1
+     192.168.0.0/32 is subnetted, 1 subnets
+C       192.168.0.4 is directly connected, Loopback0
+\end{lstlisting}
+
+\subsubsection*{R5 -- show ip route}
+% Źródło: R5.txt, od wiersza 203.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R5#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 5 subnets
+O       192.168.10.0 [110/20] via 192.168.10.13, 00:06:14, Ethernet0/0
+O       192.168.10.4 [110/20] via 192.168.10.17, 00:06:14, Ethernet0/2
+O       192.168.10.8 [110/20] via 192.168.10.17, 00:06:14, Ethernet0/2
+                     [110/20] via 192.168.10.13, 00:06:14, Ethernet0/0
+C       192.168.10.12 is directly connected, Ethernet0/0
+C       192.168.10.16 is directly connected, Ethernet0/2
+     192.168.11.0/30 is subnetted, 1 subnets
+O       192.168.11.0 [110/30] via 192.168.10.17, 00:06:15, Ethernet0/2
+                     [110/30] via 192.168.10.13, 00:06:15, Ethernet0/0
+     192.168.0.0/32 is subnetted, 1 subnets
+C       192.168.0.5 is directly connected, Loopback0
+\end{lstlisting}
+
+Wpisy \texttt{O} oznaczają trasy wewnątrzobszarowe uzyskane przez OSPF,
+a \texttt{C} sieci bezpośrednio podłączone. Para \texttt{[110/20]}
+oznacza dystans administracyjny 110 i koszt OSPF równy 20.
+Za \texttt{via} podano adres następnego routera, dalej czas
+od aktualizacji i interfejs wyjściowy.
+
+R1 poznał pięć podsieci z puli \texttt{192.168.10.0/27}, wszystkie
+przez R2 (\texttt{192.168.11.2}). Koszty wynoszą 20 lub 30.
+
+R5 uzyskał trasę do \texttt{192.168.11.0/30} o koszcie 30
+z dwiema drogami równoważnymi: przez R3 (\texttt{192.168.10.13})
+i R4 (\texttt{192.168.10.17}).
+
+Równoległe wiersze z tym samym
+prefiksem i kosztem są informacją o równoważnych następnych skokach,
+a nie o różnych sieciach docelowych.
+
+\section{Baza danych OSPF}
+
+Na obu końcach łączy R2--R3, R2--R4, R4--R5 i R3--R5
+ustawiono \texttt{ip ospf network point-to-point}.
+Łącza R1--R2 i R3--R4 zachowały typ broadcast.
+Wyniki z R5 po tej zmianie przedstawiono poniżej.
+
+\subsubsection*{R5 -- show ip ospf database}
+% Źródło: R5.txt, od wiersza 296.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R5#show ip ospf database
+
+            OSPF Router with ID (192.168.0.5) (Process ID 1)
+
+		Router Link States (Area 0)
+
+Link ID         ADV Router      Age         Seq#       Checksum Link count
+192.168.0.1     192.168.0.1     413         0x80000003 0x0082E5 1
+192.168.0.2     192.168.0.2     1241        0x80000006 0x00450D 5
+192.168.0.3     192.168.0.3     1226        0x80000008 0x00E748 5
+192.168.0.4     192.168.0.4     1212        0x80000008 0x0040DC 5
+192.168.0.5     192.168.0.5     1179        0x80000008 0x00A775 4
+
+		Net Link States (Area 0)
+
+Link ID         ADV Router      Age         Seq#       Checksum
+192.168.10.9    192.168.0.3     223         0x80000002 0x000475
+192.168.11.1    192.168.0.1     413         0x80000002 0x002561
+\end{lstlisting}
+
+\textbf{Zakres utrwalonego wydruku Router LSA.}
+W obu próbach wykonania \texttt{show ip ospf database router}
+w części 3.3 zapis zawiera wyłącznie opis R1; szczegóły R2--R5
+nie zostały utrwalone. Poniżej pokazano cały dostępny fragment.
+Nie zastąpiono go wydrukiem z innego etapu.
+
+\subsubsection*{R5 -- show ip ospf database router}
+% Źródło: R5.txt, od wiersza 314.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R5#show ip ospf database router
+
+            OSPF Router with ID (192.168.0.5) (Process ID 1)
+
+		Router Link States (Area 0)
+
+  LS age: 413
+  Options: (No TOS-capability, DC)
+  LS Type: Router Links
+  Link State ID: 192.168.0.1
+  Advertising Router: 192.168.0.1
+  LS Seq Number: 80000003
+  Checksum: 0x82E5
+  Length: 36
+  Number of Links: 1
+
+    Link connected to: a Transit Network
+     (Link ID) Designated Router address: 192.168.11.1
+     (Link Data) Router Interface address: 192.168.11.1
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+\end{lstlisting}
+
+\subsubsection*{R5 -- show ip ospf database network}
+% Źródło: R5.txt, od wiersza 338.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R5#show ip ospf database network
+
+            OSPF Router with ID (192.168.0.5) (Process ID 1)
+
+		Net Link States (Area 0)
+
+  Routing Bit Set on this LSA
+  LS age: 239
+  Options: (No TOS-capability, DC)
+  LS Type: Network Links
+  Link State ID: 192.168.10.9 (address of Designated Router)
+  Advertising Router: 192.168.0.3
+  LS Seq Number: 80000002
+  Checksum: 0x475
+  Length: 32
+  Network Mask: /30
+	Attached Router: 192.168.0.3
+	Attached Router: 192.168.0.4
+
+  Routing Bit Set on this LSA
+  LS age: 429
+  Options: (No TOS-capability, DC)
+  LS Type: Network Links
+  Link State ID: 192.168.11.1 (address of Designated Router)
+  Advertising Router: 192.168.0.1
+  LS Seq Number: 80000002
+  Checksum: 0x2561
+  Length: 32
+  Network Mask: /30
+        Attached Router: 192.168.0.1
+        Attached Router: 192.168.0.2
+\end{lstlisting}
+
+\subsection*{a. Dlaczego jest 5 Router LSA i 2 Network LSA?}
+
+W obszarze 0 uczestniczy pięć routerów i każdy rozgłasza własny
+Router LSA typu 1. Zestawienie zawiera pięć różnych Router ID
+od \texttt{192.168.0.1} do \texttt{192.168.0.5}.
+Network LSA typu 2 są generowane przez DR dla segmentów broadcast
+z sąsiedztwem OSPF. Takie segmenty pozostały dwa: R1--R2 i R3--R4.
+Cztery segmenty point-to-point nie wymagają wyboru DR i nie tworzą
+Network LSA. W bazie widoczne jest zatem łącznie siedem LSA tych
+dwóch typów, zamiast jedenastu z etapu 3.2.
+
+\subsection*{b. Router LSA rozgłaszany przez R3}
+
+W zestawieniu z części 3.3 R3 ma Router ID \texttt{192.168.0.3},
+numer sekwencyjny \texttt{0x80000008}, sumę kontrolną
+\texttt{0x00E748} i \texttt{Link count = 5}.
+Nie oznacza to pięciu fizycznych interfejsów.
+Dwa numerowane łącza point-to-point są opisywane zarówno przez
+wskazanie sąsiedniego routera, jak i wpis podsieci typu stub;
+trzecie łącze prowadzi do sieci tranzytowej broadcast
+\cite{lsa-types}.
+
+\textbf{Uzupełnienie z późniejszego odczytu.}
+Szczegóły R3 są dostępne dopiero w pełnym wydruku z części 3.6,
+zamieszczonym w tamtym podrozdziale. Jest to nowsza instancja LSA
+\texttt{0x80000009}, a nie brakujący oryginalny wydruk z części 3.3.
+Jej pięć opisów łączy przedstawia tabela poniżej; koszty interfejsów
+R3 pozostały równe 10. Konfiguracja końcowa R3 potwierdza te same
+typy i adresy jego trzech łączy.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Typ opisu & Dane z późniejszego Router LSA R3 & Koszt \\
+\midrule
+Point-to-point & Sąsiad R5: 192.168.0.5; interfejs R3: 192.168.10.13 & 10 \\
+Stub network & Podsieć 192.168.10.12/30 & 10 \\
+Transit network & Adres DR: 192.168.10.9; interfejs R3: 192.168.10.9 & 10 \\
+Point-to-point & Sąsiad R2: 192.168.0.2; interfejs R3: 192.168.10.2 & 10 \\
+Stub network & Podsieć 192.168.10.0/30 & 10 \\
+\bottomrule
+\end{tabularx}
+\caption{Budowa Router LSA R3 na podstawie późniejszego odczytu z części 3.6}
+\end{table}
+
+Opis odpowiada połączeniom R3--R5, R3--R2 i R3--R4.
+Wpis stub w Router LSA opisuje tu prefiks łącza, a nie typ
+obszaru OSPF. Analiza została oparta na późniejszym odczycie
+z zachowaną informacją o jego pochodzeniu. Poniżej przytoczono
+dokładny fragment dotyczący R3; pełny wydruk z tego samego
+polecenia znajduje się w części 3.6.
+
+% Źródło: R5.txt, wiersze 599--637; etap 3.6.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+  LS age: 1384
+  Options: (No TOS-capability, DC)
+  LS Type: Router Links
+  Link State ID: 192.168.0.3
+  Advertising Router: 192.168.0.3
+  LS Seq Number: 80000009
+  Checksum: 0xE549
+  Length: 84
+  Number of Links: 5
+          
+    Link connected to: another Router (point-to-point)
+     (Link ID) Neighboring Router ID: 192.168.0.5
+     (Link Data) Router Interface address: 192.168.10.13
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 192.168.10.12
+     (Link Data) Network Mask: 255.255.255.252
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+    Link connected to: a Transit Network
+     (Link ID) Designated Router address: 192.168.10.9
+     (Link Data) Router Interface address: 192.168.10.9
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+    Link connected to: another Router (point-to-point)
+     (Link ID) Neighboring Router ID: 192.168.0.2
+     (Link Data) Router Interface address: 192.168.10.2
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 192.168.10.0
+     (Link Data) Network Mask: 255.255.255.252
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+\end{lstlisting}
+
+
+
+\subsection*{c. Zawartość obu Network LSA}
+
+Pierwszy Network LSA ma Link State ID \texttt{192.168.10.9},
+Advertising Router \texttt{192.168.0.3} i maskę /30.
+Opisuje segment \texttt{192.168.10.8/30}; lista Attached Router
+obejmuje R3 (\texttt{192.168.0.3}) oraz R4 (\texttt{192.168.0.4}).
+Drugi ma Link State ID \texttt{192.168.11.1}, Advertising Router
+\texttt{192.168.0.1}, maskę /30 i uczestników R1 oraz R2.
+Opisuje więc segment \texttt{192.168.11.0/30}.
+Oba zestawy uczestników i podsieci są zgodne z topologią.
+
+\subsection*{d. Wybrane routery DR i przyczyna wyboru}
+
+W chwili odczytu części 3.3 rolę DR pełniły \textbf{R1 na łączu R1--R2}
+oraz \textbf{R3 na łączu R3--R4}. Dowodem są pola Advertising Router
+obu Network LSA oraz adresy ich Link State ID, wskazujące interfejsy DR.
+
+O wyborze decyduje priorytet interfejsu, a przy remisie Router ID.
+W zapisach nie ma zmian priorytetu; domyślna wartość wynosi 1
+\cite{neighbors}. Nie wolno jednak wywnioskować, że DR musiał zostać
+router o najwyższym aktualnym ID. Wyboru nie wywłaszcza późniejsze
+dołączenie routera z wyższym ID. Zaobserwowany wynik jest zgodny
+z zachowaniem wcześniej wybranych DR; pełnej historii wyborów
+nie zarejestrowano \cite{rfc2328}.
+
+Po zmianie obszaru w 3.4 nastąpił nowy wybór na R1--R2:
+Network LSA obszaru 1 wskazuje już R2 jako DR. Nie jest to
+sprzeczne z wcześniejszym wynikiem z obszaru 0.
+
+\subsection*{e. Odtworzenie topologii przez R5}
+
+R5 łączy Router ID i opisy połączeń z Router LSA z listami
+uczestników Network LSA. Powiązania point-to-point wskazują
+bezpośrednio pary routerów, natomiast wpisy tranzytowe odsyłają
+do segmentów opisanych przez DR. Prefiksy stub uzupełniają
+adresację łączy. Z tych danych powstaje graf z kosztami,
+na którym obliczane są najkrótsze ścieżki SPF \cite{rfc2328}.
+Zrekonstruowane połączenia to R1--R2, R2--R3, R2--R4,
+R3--R4, R3--R5 i R4--R5, zgodnie z rysunkiem instrukcji.
+
+\section{Wieloobszarowy OSPF}
+
+Na R1 i R2 usunięto przypisanie podsieci \texttt{192.168.11.0/30}
+do obszaru 0 i dodano je do obszaru 1:
+\begin{lstlisting}
+router ospf 1
+ no network 192.168.11.0 0.0.0.3 area 0
+ network 192.168.11.0 0.0.0.3 area 1
+\end{lstlisting}
+R2 łączy teraz obszary 0 i 1, więc pełni rolę ABR.
+W dzienniku R1 chwilowo wystąpił błąd niezgodności Area ID,
+gdy zmieniono tylko jedną stronę łącza. Po zmianie R2 sąsiedztwo
+ponownie osiągnęło stan FULL.
+
+\subsection*{Bazy danych R1 i R5}
+
+\subsubsection*{R1 -- show ip ospf database}
+% Źródło: R1.txt, od wiersza 255.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R1#show ip ospf database
+
+            OSPF Router with ID (192.168.0.1) (Process ID 1)
+
+		Router Link States (Area 1)
+
+Link ID         ADV Router      Age         Seq#       Checksum Link count
+192.168.0.1     192.168.0.1     365         0x80000002 0x008ED9 1
+192.168.0.2     192.168.0.2     366         0x80000002 0x008FD4 1
+
+		Net Link States (Area 1)
+
+Link ID         ADV Router      Age         Seq#       Checksum
+192.168.11.2    192.168.0.2     366         0x80000001 0x001372
+
+		Summary Net Link States (Area 1)
+
+Link ID         ADV Router      Age         Seq#       Checksum
+192.168.10.0    192.168.0.2     406         0x80000001 0x00A3B3
+192.168.10.4    192.168.0.2     406         0x80000001 0x007BD7
+192.168.10.8    192.168.0.2     406         0x80000001 0x00B78D
+192.168.10.12   192.168.0.2     406         0x80000001 0x008FB1
+192.168.10.16   192.168.0.2     406         0x80000001 0x0067D5
+\end{lstlisting}
+
+\subsubsection*{R1 -- show ip ospf database summary}
+% Źródło: R1.txt, od wiersza 278.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R1#show ip ospf database summary
+
+            OSPF Router with ID (192.168.0.1) (Process ID 1)
+
+		Summary Net Link States (Area 1)
+
+  Routing Bit Set on this LSA
+  LS age: 410
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 192.168.10.0 (summary Network Number)
+  Advertising Router: 192.168.0.2
+  LS Seq Number: 80000001
+  Checksum: 0xA3B3
+  Length: 28
+  Network Mask: /30
+	TOS: 0 	Metric: 10 
+
+  Routing Bit Set on this LSA
+  LS age: 410
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 192.168.10.4 (summary Network Number)
+  Advertising Router: 192.168.0.2
+  LS Seq Number: 80000001
+  Checksum: 0x7BD7
+  Length: 28
+  Network Mask: /30
+        TOS: 0 	Metric: 10 
+          
+  Routing Bit Set on this LSA
+  LS age: 439
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 192.168.10.8 (summary Network Number)
+  Advertising Router: 192.168.0.2
+  LS Seq Number: 80000001
+  Checksum: 0xB78D
+  Length: 28
+  Network Mask: /30
+        TOS: 0 	Metric: 20 
+          
+  Routing Bit Set on this LSA
+  LS age: 440
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 192.168.10.12 (summary Network Number)
+  Advertising Router: 192.168.0.2
+  LS Seq Number: 80000001
+  Checksum: 0x8FB1
+  Length: 28
+  Network Mask: /30
+        TOS: 0 	Metric: 20 
+          
+  Routing Bit Set on this LSA
+  LS age: 441
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 192.168.10.16 (summary Network Number)
+  Advertising Router: 192.168.0.2
+  LS Seq Number: 80000001
+  Checksum: 0x67D5
+  Length: 28
+  Network Mask: /30
+        TOS: 0 	Metric: 20 
+\end{lstlisting}
+
+\subsubsection*{R5 -- show ip ospf database}
+% Źródło: R5.txt, od wiersza 383.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R5#show ip ospf database
+
+            OSPF Router with ID (192.168.0.5) (Process ID 1)
+
+		Router Link States (Area 0)
+
+Link ID         ADV Router      Age         Seq#       Checksum Link count
+192.168.0.1     192.168.0.1     1201        0x80000003 0x0082E5 1
+192.168.0.2     192.168.0.2     29          0x80000008 0x000153 4
+192.168.0.3     192.168.0.3     18          0x80000009 0x00E549 5
+192.168.0.4     192.168.0.4     192         0x80000009 0x003EDD 5
+192.168.0.5     192.168.0.5     159         0x80000009 0x00A576 4
+
+		Net Link States (Area 0)
+
+Link ID         ADV Router      Age         Seq#       Checksum
+192.168.10.9    192.168.0.3     1012        0x80000002 0x000475
+192.168.11.1    192.168.0.1     1201        0x80000002 0x002561
+
+		Summary Net Link States (Area 0)
+
+Link ID         ADV Router      Age         Seq#       Checksum
+192.168.11.0    192.168.0.2     446         0x80000001 0x0098BD
+\end{lstlisting}
+
+\subsubsection*{R5 -- show ip ospf database summary}
+% Źródło: R5.txt, od wiersza 406.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R5#show ip ospf database summary
+
+            OSPF Router with ID (192.168.0.5) (Process ID 1)
+
+		Summary Net Link States (Area 0)
+
+  Routing Bit Set on this LSA
+  LS age: 450
+  Options: (No TOS-capability, DC, Upward)
+  LS Type: Summary Links(Network)
+  Link State ID: 192.168.11.0 (summary Network Number)
+  Advertising Router: 192.168.0.2
+  LS Seq Number: 80000001
+  Checksum: 0x98BD
+  Length: 28
+  Network Mask: /30
+	TOS: 0 	Metric: 10 
+\end{lstlisting}
+
+R1 widzi w obszarze 1 dwa Router LSA (R1 i R2), jeden Network LSA
+segmentu R1--R2 oraz pięć Summary Net LSA pochodzących od R2.
+Nie otrzymuje szczegółowych opisów łączy R3--R5 z obszaru 0.
+Summary LSA typu 3 przenosi prefiks, maskę i metrykę do sieci
+innego obszaru, bez ujawniania jego pełnej topologii.
+
+R2 rozgłasza do R1 podsieci \texttt{192.168.10.0/30}
+i \texttt{192.168.10.4/30} z metryką 10,
+a \texttt{192.168.10.8/30}, \texttt{192.168.10.12/30}
+i \texttt{192.168.10.16/30} z metryką 20.
+R1 dodaje koszt 10 do ABR i uzyskuje trasy o kosztach 20 i 30.
+R5 widzi w obszarze 0 jeden Summary Net LSA dla
+\texttt{192.168.11.0/30}, wygenerowany przez R2 z metryką 10.
+Jego własna droga do R2 kosztuje 20, zatem koszt tej trasy wynosi 30.
+
+\textbf{Pozostałości w zarejestrowanej bazie R5.}
+Odczyt R5 nadal zawiera stary Router LSA R1 i Network LSA
+\texttt{192.168.11.1} w obszarze 0, oba z wcześniejszymi numerami
+sekwencyjnymi i wiekiem 1201 sekund. Nie należy traktować ich
+jako dowodu aktualnego udziału R1 w backbone. Są to pozostałości
+poprzedniego stanu; późniejszy odczyt w 3.6 jawnie oznacza
+rozgłaszającego R1 jako \texttt{not-reachable}. Samo istnienie LSA
+w bazie nie oznacza instalacji trasy. Wygaszanie LSA i obliczanie
+osiągalnego grafu są odrębnymi mechanizmami; MaxAge wynosi 3600 s
+\cite{rfc2328}.
+
+\subsection*{Tablice routingu wszystkich routerów}
+
+\subsubsection*{R1 -- show ip route}
+% Źródło: R1.txt, od wiersza 354.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R1#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 5 subnets
+O IA    192.168.10.0 [110/20] via 192.168.11.2, 00:06:57, Ethernet0/0
+O IA    192.168.10.4 [110/20] via 192.168.11.2, 00:06:57, Ethernet0/0
+O IA    192.168.10.8 [110/30] via 192.168.11.2, 00:06:57, Ethernet0/0
+O IA    192.168.10.12 [110/30] via 192.168.11.2, 00:06:57, Ethernet0/0
+O IA    192.168.10.16 [110/30] via 192.168.11.2, 00:06:57, Ethernet0/0
+     192.168.11.0/30 is subnetted, 1 subnets
+C       192.168.11.0 is directly connected, Ethernet0/0
+     192.168.0.0/32 is subnetted, 1 subnets
+C       192.168.0.1 is directly connected, Loopback0
+\end{lstlisting}
+
+\subsubsection*{R2 -- show ip route}
+% Źródło: R2.txt, od wiersza 290.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R2#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 5 subnets
+C       192.168.10.0 is directly connected, Ethernet0/2
+C       192.168.10.4 is directly connected, Ethernet0/1
+O       192.168.10.8 [110/20] via 192.168.10.6, 00:07:45, Ethernet0/1
+                     [110/20] via 192.168.10.2, 00:07:45, Ethernet0/2
+O       192.168.10.12 [110/20] via 192.168.10.2, 00:07:45, Ethernet0/2
+O       192.168.10.16 [110/20] via 192.168.10.6, 00:07:45, Ethernet0/1
+     192.168.11.0/30 is subnetted, 1 subnets
+C       192.168.11.0 is directly connected, Ethernet0/0
+     192.168.0.0/32 is subnetted, 1 subnets
+C       192.168.0.2 is directly connected, Loopback0
+\end{lstlisting}
+
+\subsubsection*{R3 -- show ip route}
+% Źródło: R3.txt, od wiersza 255.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R3#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 5 subnets
+C       192.168.10.0 is directly connected, Ethernet0/2
+O       192.168.10.4 [110/20] via 192.168.10.10, 00:07:53, Ethernet0/3
+                     [110/20] via 192.168.10.1, 00:07:53, Ethernet0/2
+C       192.168.10.8 is directly connected, Ethernet0/3
+C       192.168.10.12 is directly connected, Ethernet0/0
+O       192.168.10.16 [110/20] via 192.168.10.14, 00:07:53, Ethernet0/0
+                      [110/20] via 192.168.10.10, 00:07:53, Ethernet0/3
+     192.168.11.0/30 is subnetted, 1 subnets
+O IA    192.168.11.0 [110/20] via 192.168.10.1, 00:07:55, Ethernet0/2
+     192.168.0.0/32 is subnetted, 1 subnets
+C       192.168.0.3 is directly connected, Loopback0
+\end{lstlisting}
+
+\subsubsection*{R4 -- show ip route}
+% Źródło: R4.txt, od wiersza 302.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R4#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 5 subnets
+O       192.168.10.0 [110/20] via 192.168.10.9, 00:08:00, Ethernet0/3
+                     [110/20] via 192.168.10.5, 00:08:00, Ethernet0/1
+C       192.168.10.4 is directly connected, Ethernet0/1
+C       192.168.10.8 is directly connected, Ethernet0/3
+O       192.168.10.12 [110/20] via 192.168.10.18, 00:08:00, Ethernet0/2
+                      [110/20] via 192.168.10.9, 00:08:00, Ethernet0/3
+C       192.168.10.16 is directly connected, Ethernet0/2
+     192.168.11.0/30 is subnetted, 1 subnets
+O IA    192.168.11.0 [110/20] via 192.168.10.5, 00:08:01, Ethernet0/1
+     192.168.0.0/32 is subnetted, 1 subnets
+C       192.168.0.4 is directly connected, Loopback0
+\end{lstlisting}
+
+\subsubsection*{R5 -- show ip route}
+% Źródło: R5.txt, od wiersza 437.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R5#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 5 subnets
+O       192.168.10.0 [110/20] via 192.168.10.13, 00:08:14, Ethernet0/0
+O       192.168.10.4 [110/20] via 192.168.10.17, 00:08:14, Ethernet0/2
+O       192.168.10.8 [110/20] via 192.168.10.17, 00:08:14, Ethernet0/2
+                     [110/20] via 192.168.10.13, 00:08:14, Ethernet0/0
+C       192.168.10.12 is directly connected, Ethernet0/0
+C       192.168.10.16 is directly connected, Ethernet0/2
+     192.168.11.0/30 is subnetted, 1 subnets
+O IA    192.168.11.0 [110/30] via 192.168.10.17, 00:08:15, Ethernet0/2
+                     [110/30] via 192.168.10.13, 00:08:15, Ethernet0/0
+     192.168.0.0/32 is subnetted, 1 subnets
+C       192.168.0.5 is directly connected, Loopback0
+\end{lstlisting}
+
+Na R1 trasy do pięciu podsieci obszaru 0 zmieniły oznaczenie
+z \texttt{O} na \texttt{O IA}; prefiks, następny skok i koszty
+pozostały zgodne z wcześniejszą adresacją. R3--R5 widzą
+\texttt{192.168.11.0/30} jako trasę międzyobszarową.
+Na R2 podsieć R1--R2 nadal jest Connected, ponieważ router
+ma w niej własny aktywny interfejs. Oznaczenie IA nie dotyczy
+więc tego lokalnego wpisu R2.
+
+\section{Koszty łącza OSPF}
+
+\subsection*{Łączność przed zmianą kosztu}
+
+Na R4 wykonano dwie próby ping do \texttt{192.168.11.1}
+(Ethernet0/0 routera R1). Obie zakończyły się odpowiedzią
+na wszystkie pięć pakietów:
+
+% Źródło: R4.txt, od wiersza 327.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R4#ping 192.168.11.1
+
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 192.168.11.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 40/170/516 ms
+\end{lstlisting}
+
+% Źródło: R4.txt, od wiersza 336.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R4#ping 192.168.11.1
+
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 192.168.11.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 24/37/44 ms
+\end{lstlisting}
+
+Znaki \texttt{!!!!!} i skuteczność 100\% potwierdzają osiągalność.
+Pakiety ICMP miały długość 100 bajtów, a limit oczekiwania 2 s.
+Wartości min/avg/max opisują czas podróży pakietu i odpowiedzi.
+Wahania opóźnień w środowisku emulowanym nie są pomiarem
+przepustowości łącza.
+
+\textbf{Brak pierwotnego pomiaru traceroute przed zmianą.}
+W początkowym przebiegu części 3.5 nie zapisano tego wyniku.
+Na podstawie tablicy
+routingu R4 z części 3.4 można przewidzieć drogę R4--R2--R1,
+ale jest to wniosek z tablicy, a nie zarejestrowany traceroute.
+Dodatkowy pomiar po ponownym obniżeniu kosztu opisano osobno
+na końcu tego podrozdziału.
+
+\subsection*{Przepustowość i koszt początkowy}
+
+\subsubsection*{R2 -- Koszty interfejsów OSPF}
+% Źródło: R2.txt, od wiersza 317.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R2#show ip ospf interface | include protocol|Cost
+Ethernet0/1 is up, line protocol is up 
+  Process ID 1, Router ID 192.168.0.2, Network Type POINT_TO_POINT, Cost: 10
+Ethernet0/2 is up, line protocol is up 
+  Process ID 1, Router ID 192.168.0.2, Network Type POINT_TO_POINT, Cost: 10
+Ethernet0/0 is up, line protocol is up 
+  Process ID 1, Router ID 192.168.0.2, Network Type BROADCAST, Cost: 10
+\end{lstlisting}
+
+\subsubsection*{R2 -- Przepustowość interfejsów}
+% Źródło: R2.txt, od wiersza 324.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R2#show interface | include protocol|BW
+Ethernet0/0 is up, line protocol is up 
+  MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
+     0 unknown protocol drops
+Ethernet0/1 is up, line protocol is up 
+  MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
+     0 unknown protocol drops
+Ethernet0/2 is up, line protocol is up 
+  MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
+     0 unknown protocol drops
+Ethernet0/3 is administratively down, line protocol is down 
+  MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
+     0 unknown protocol drops
+Loopback0 is up, line protocol is up 
+  MTU 1514 bytes, BW 8000000 Kbit/sec, DLY 5000 usec, 
+     0 unknown protocol drops
+\end{lstlisting}
+
+\subsubsection*{R2 -- show ip ospf interface brief}
+% Źródło: R2.txt, od wiersza 340.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R2#show ip ospf interface brief
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Et0/1        1     0               192.168.10.5/30    10    P2P   1/1
+Et0/2        1     0               192.168.10.1/30    10    P2P   1/1
+Et0/0        1     1               192.168.11.2/30    10    DR    1/1
+\end{lstlisting}
+
+Interfejs Ethernet0/1 routera R2 ma parametr \texttt{BW 10000 Kbit/sec},
+czyli 10 Mb/s. Przy domyślnej referencji 100 Mb/s koszt wynosi
+\(100/10=10\), co potwierdza odczyt \texttt{Cost: 10}
+\cite{ospf-faq}. Parametr BW służy obliczaniu metryki;
+nie jest wynikiem testu rzeczywistej szybkości przesyłania.
+
+W tablicy R1 z części 3.4 trasy do podsieci bezpośrednio
+podłączonych do R2 mają koszt \(10+10=20\),
+a do kolejnych segmentów koszt \(10+10+10=30\).
+Suma obejmuje koszt wyjścia z kolejnych routerów do docelowej podsieci.
+
+\subsection*{Zmiana kosztu na obu końcach R2--R4}
+
+Na interfejsach Ethernet0/1 R2 i R4 ustawiono:
+\begin{lstlisting}
+ip ospf cost 100
+\end{lstlisting}
+Poniższe wyniki potwierdzają koszt 100 po obu stronach;
+pozostałe interfejsy nadal mają koszt 10.
+
+\subsubsection*{R2 -- show ip ospf interface brief}
+% Źródło: R2.txt, od wiersza 357.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R2#show ip ospf interface brief
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Et0/1        1     0               192.168.10.5/30    100   P2P   1/1
+Et0/2        1     0               192.168.10.1/30    10    P2P   1/1
+Et0/0        1     1               192.168.11.2/30    10    DR    1/1
+\end{lstlisting}
+
+\subsubsection*{R4 -- show ip ospf interface brief}
+% Źródło: R4.txt, od wiersza 362.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R4#show ip ospf interface brief
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Et0/2        1     0               192.168.10.17/30   10    P2P   1/1
+Et0/3        1     0               192.168.10.10/30   10    BDR   1/1
+Et0/1        1     0               192.168.10.6/30    100   P2P   1/1
+\end{lstlisting}
+
+\subsection*{Łączność i droga po zmianie kosztu}
+
+% Źródło: R4.txt, od wiersza 367.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R4#ping 192.168.11.1
+
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 192.168.11.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 60/87/184 ms
+\end{lstlisting}
+
+% Źródło: R4.txt, od wiersza 381.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R4#ping 192.168.11.1
+
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 192.168.11.1, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 56/63/72 ms
+\end{lstlisting}
+
+\subsubsection*{R4 -- traceroute 192.168.11.1}
+% Źródło: R4.txt, od wiersza 388.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R4#traceroute 192.168.11.1
+
+Type escape sequence to abort.
+Tracing the route to 192.168.11.1
+
+  1 192.168.10.9 420 msec 28 msec 16 msec
+  2 192.168.10.1 92 msec 48 msec 20 msec
+  3 192.168.11.1 364 msec 4 msec 4 msec
+\end{lstlisting}
+
+Obie próby po zmianie również dały 100\% odpowiedzi.
+Traceroute pokazuje kolejno \texttt{192.168.10.9} (R3),
+\texttt{192.168.10.1} (R2) i \texttt{192.168.11.1} (R1),
+czyli drogę \textbf{R4--R3--R2--R1}. Każdy wiersz odpowiada
+kolejnemu skokowi, a trzy podane czasy trzem próbom.
+
+Nowa droga ma koszt \(10+10+10=30\), natomiast wariant
+R4--R2--R1 kosztuje \(100+10=110\).
+OSPF wybiera więc dłuższą pod względem liczby skoków drogę
+o niższej sumie kosztów. Zmiana kosztu interfejsu nadpisuje
+wartość wyliczoną z BW, bez zmiany samego parametru przepustowości
+\cite{ospf-faq}.
+
+\subsection*{Dodatkowy pomiar po ponownym obniżeniu kosztu}
+
+W uzupełnionym dzienniku R4, już po konfiguracji redystrybucji,
+usunięto ręcznie ustawiony koszt poleceniem
+\texttt{no ip ospf cost 100} na Ethernet0/1 i wykonano kolejny
+traceroute. Przy niezmienionym parametrze BW przywraca to
+automatyczny koszt 10. Wynik jest następujący:
+
+\subsubsection*{R4 -- traceroute 192.168.11.1}
+% Źródło: R4.txt, od wiersza 534.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R4#traceroute 192.168.11.1
+
+Type escape sequence to abort.
+Tracing the route to 192.168.11.1
+
+  1 192.168.10.5 16 msec 16 msec 24 msec
+  2 192.168.11.1 48 msec 36 msec 48 msec
+\end{lstlisting}
+
+Pierwszy skok, \texttt{192.168.10.5}, to R2,
+a drugi, \texttt{192.168.11.1}, to R1. Zapis potwierdza więc
+bezpośrednią drogę \textbf{R4--R2--R1} po obniżeniu kosztu
+wyjścia R4 w stronę R2.
+
+Nie jest to pierwotny pomiar sprzed części 3.5. Dostarczone
+dzienniki nie pokazują przywrócenia OSPF na R1--R2 przed tą próbą;
+końcowe konfiguracje nadal zawierają RIP i redystrybucję na R2.
+W związku z tym wyniku nie przedstawiono jako odtworzenia
+identycznych warunków wcześniejszego etapu wieloobszarowego OSPF.
+
+W obu wariantach wybór drogi można wyjaśnić kosztem dojścia
+z R4 do R2: przy koszcie Ethernet0/1 równym 10 bezpośrednia
+droga ma koszt 10, a droga przez R3 koszt \(10+10=20\).
+W wariancie wieloobszarowego OSPF do obu dróg dochodzi ten sam
+koszt 10 podsieci R1--R2, co daje odpowiednio 20 i 30.
+W wariancie redystrybucji podsieć docelowa ma zewnętrzną
+metrykę E2 równą 100; dojście do rozgłaszającego ją ASBR R2
+nadal wybierane jest według wewnętrznych kosztów OSPF
+\cite{external-routes}. Dlatego także przy pozostawionym RIP
+możliwy i zgodny z metrykami jest zaobserwowany przebieg
+\texttt{192.168.10.5} -- \texttt{192.168.11.1}.
+Powtórny pomiar potwierdza więc wybór bezpośredniego łącza
+po obniżeniu jego kosztu, przy zachowaniu powyższego zastrzeżenia
+dotyczącego warunków eksperymentu.
+
+W nowych zapisach R2 i R4 po usunięciu ręcznego kosztu
+ponownie ustawiono \texttt{ip ospf cost 100}.
+Ostatnie pełne \texttt{show running-config} każdego z tych
+routerów potwierdza zatem końcowy koszt 100 na Ethernet0/1.
+
+\section{Redystrybucja tras}
+
+Na R1 usunięto proces OSPF i uruchomiono RIP w wersji 2
+dla sieci \texttt{192.168.11.0}. R2 pozostał routerem OSPF
+w obszarze 0, a na łączu do R1 uruchomił RIP. Konfiguracja R2
+obejmuje dwukierunkową redystrybucję:
+\begin{lstlisting}
+router ospf 1
+ redistribute rip subnets
+ network 192.168.10.0 0.0.0.3 area 0
+ network 192.168.10.4 0.0.0.3 area 0
+ default-metric 100
+router rip
+ version 2
+ redistribute ospf 1
+ network 192.168.11.0
+ default-metric 2
+\end{lstlisting}
+Jest to fragment końcowego \texttt{show running-config} R2.
+Metryka 100 obowiązuje przy imporcie do OSPF, a 2 przy imporcie do RIP.
+
+\subsection*{Tablice routingu R1 i R5}
+
+\subsubsection*{R1 -- show ip route}
+% Źródło: R1.txt, od wiersza 391.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R1#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+R    192.168.10.0/24 [120/2] via 192.168.11.2, 00:00:11, Ethernet0/0
+     192.168.11.0/30 is subnetted, 1 subnets
+C       192.168.11.0 is directly connected, Ethernet0/0
+     192.168.0.0/32 is subnetted, 1 subnets
+C       192.168.0.1 is directly connected, Loopback0
+\end{lstlisting}
+
+\subsubsection*{R5 -- show ip route}
+% Źródło: R5.txt, od wiersza 471.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R5#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 5 subnets
+O       192.168.10.0 [110/20] via 192.168.10.13, 00:00:17, Ethernet0/0
+O       192.168.10.4 [110/110] via 192.168.10.17, 00:00:17, Ethernet0/2
+O       192.168.10.8 [110/20] via 192.168.10.17, 00:00:17, Ethernet0/2
+                     [110/20] via 192.168.10.13, 00:00:17, Ethernet0/0
+C       192.168.10.12 is directly connected, Ethernet0/0
+C       192.168.10.16 is directly connected, Ethernet0/2
+     192.168.11.0/30 is subnetted, 1 subnets
+O E2    192.168.11.0 [110/100] via 192.168.10.13, 00:00:19, Ethernet0/0
+     192.168.0.0/32 is subnetted, 1 subnets
+C       192.168.0.5 is directly connected, Loopback0
+\end{lstlisting}
+
+R1 otrzymał trasę \texttt{R 192.168.10.0/24 [120/2]}
+przez \texttt{192.168.11.2}. Litera R oznacza RIP,
+120 jest dystansem administracyjnym, a 2 metryką RIP.
+Zaobserwowano jeden prefiks /24, a nie pięć osobnych /30.
+Jest to zgodne z domyślną automatyczną sumaryzacją RIPv2
+przy przekroczeniu granicy sieci klasowej; w końcowej konfiguracji
+nie ma \texttt{no auto-summary} \cite{rip-ref}.
+Nie zmieniono tego wyniku w raporcie na oczekiwane prefiksy /30.
+
+Na R5 sieć \texttt{192.168.11.0/30} ma teraz oznaczenie
+\texttt{O E2} i parametry \texttt{[110/100]}.
+Jest to trasa zewnętrzna OSPF typu 2. Jej wyświetlana metryka 100
+jest kosztem zewnętrznym nadanym przy redystrybucji,
+bez doliczenia wewnętrznego kosztu dojścia do ASBR.
+Koszt wewnętrzny nadal ma znaczenie przy wyborze drogi do punktu
+przekazania ruchu \cite{external-routes}.
+Następny skok \texttt{192.168.10.13} wskazuje R3;
+droga do R2 przez R4 została obciążona kosztem 100.
+
+\subsection*{Baza OSPF i zewnętrzny LSA na R5}
+
+\subsubsection*{R5 -- show ip ospf database}
+% Źródło: R5.txt, od wiersza 493.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R5#show ip ospf database
+
+            OSPF Router with ID (192.168.0.5) (Process ID 1)
+
+		Router Link States (Area 0)
+
+Link ID         ADV Router      Age         Seq#       Checksum Link count
+192.168.0.1     192.168.0.1     2559        0x80000003 0x0082E5 1
+192.168.0.2     192.168.0.2     21          0x8000000B 0x00EEAC 4
+192.168.0.3     192.168.0.3     1376        0x80000009 0x00E549 5
+192.168.0.4     192.168.0.4     1127        0x8000000A 0x0096CF 5
+192.168.0.5     192.168.0.5     1516        0x80000009 0x00A576 4
+
+		Net Link States (Area 0)
+
+Link ID         ADV Router      Age         Seq#       Checksum
+192.168.10.9    192.168.0.3     368         0x80000003 0x000276
+192.168.11.1    192.168.0.1     2559        0x80000002 0x002561
+
+		Type-5 AS External Link States
+
+Link ID         ADV Router      Age         Seq#       Checksum Tag
+192.168.11.0    192.168.0.2     25          0x80000001 0x00B5BD 0
+\end{lstlisting}
+
+\subsubsection*{R5 -- show ip ospf database external}
+% Źródło: R5.txt, od wiersza 516.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R5#show ip ospf database external
+
+            OSPF Router with ID (192.168.0.5) (Process ID 1)
+
+		Type-5 AS External Link States
+
+  Routing Bit Set on this LSA
+  LS age: 26
+  Options: (No TOS-capability, DC)
+  LS Type: AS External Link
+  Link State ID: 192.168.11.0 (External Network Number )
+  Advertising Router: 192.168.0.2
+  LS Seq Number: 80000001
+  Checksum: 0xB5BD
+  Length: 36
+  Network Mask: /30
+	Metric Type: 2 (Larger than any link state path)
+	TOS: 0 
+	Metric: 100 
+	Forward Address: 0.0.0.0
+	External Route Tag: 0
+\end{lstlisting}
+
+W bazie pojawił się LSA typu 5 dla \texttt{192.168.11.0},
+rozgłaszany przez \texttt{192.168.0.2}.
+Szczegóły potwierdzają maskę /30, Metric Type 2 i Metric 100.
+Forward Address \texttt{0.0.0.0} oznacza kierowanie ruchu
+do rozgłaszającego ASBR, a tag zewnętrzny wynosi 0.
+
+Stare wpisy R1 w obszarze 0 nadal występują w utrwalonym
+zestawieniu. Szczegółowy wydruk poniżej oznacza jednak R1 jako
+\texttt{Adv Router is not-reachable}; nie stanowią one aktualnej
+trasy wewnętrznej do R1. Aktywna trasa do jego podsieci pochodzi
+teraz z zewnętrznego LSA R2.
+
+\subsection*{Router LSA i identyfikacja ASBR}
+
+\subsubsection*{R5 -- show ip ospf database router}
+% Źródło: R5.txt, od wiersza 538.
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+R5#show ip ospf database router
+
+            OSPF Router with ID (192.168.0.5) (Process ID 1)
+
+		Router Link States (Area 0)
+
+  Adv Router is not-reachable
+  LS age: 2562
+  Options: (No TOS-capability, DC)
+  LS Type: Router Links
+  Link State ID: 192.168.0.1
+  Advertising Router: 192.168.0.1
+  LS Seq Number: 80000003
+  Checksum: 0x82E5
+  Length: 36
+  Number of Links: 1
+
+    Link connected to: a Transit Network
+     (Link ID) Designated Router address: 192.168.11.1
+     (Link Data) Router Interface address: 192.168.11.1
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+
+
+  Routing Bit Set on this LSA
+  LS age: 24
+  Options: (No TOS-capability, DC)
+  LS Type: Router Links
+  Link State ID: 192.168.0.2
+  Advertising Router: 192.168.0.2
+  LS Seq Number: 8000000B
+  Checksum: 0xEEAC
+  Length: 72
+  AS Boundary Router
+  Number of Links: 4
+          
+    Link connected to: another Router (point-to-point)
+     (Link ID) Neighboring Router ID: 192.168.0.4
+     (Link Data) Router Interface address: 192.168.10.5
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 100
+          
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 192.168.10.4
+     (Link Data) Network Mask: 255.255.255.252
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 100
+          
+    Link connected to: another Router (point-to-point)
+     (Link ID) Neighboring Router ID: 192.168.0.3
+     (Link Data) Router Interface address: 192.168.10.1
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 192.168.10.0
+     (Link Data) Network Mask: 255.255.255.252
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+          
+  LS age: 1384
+  Options: (No TOS-capability, DC)
+  LS Type: Router Links
+  Link State ID: 192.168.0.3
+  Advertising Router: 192.168.0.3
+  LS Seq Number: 80000009
+  Checksum: 0xE549
+  Length: 84
+  Number of Links: 5
+          
+    Link connected to: another Router (point-to-point)
+     (Link ID) Neighboring Router ID: 192.168.0.5
+     (Link Data) Router Interface address: 192.168.10.13
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 192.168.10.12
+     (Link Data) Network Mask: 255.255.255.252
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+    Link connected to: a Transit Network
+     (Link ID) Designated Router address: 192.168.10.9
+     (Link Data) Router Interface address: 192.168.10.9
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+    Link connected to: another Router (point-to-point)
+     (Link ID) Neighboring Router ID: 192.168.0.2
+     (Link Data) Router Interface address: 192.168.10.2
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 192.168.10.0
+     (Link Data) Network Mask: 255.255.255.252
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+          
+  LS age: 1139
+  Options: (No TOS-capability, DC)
+  LS Type: Router Links
+  Link State ID: 192.168.0.4
+  Advertising Router: 192.168.0.4
+  LS Seq Number: 8000000A
+  Checksum: 0x96CF
+  Length: 84
+  Number of Links: 5
+          
+    Link connected to: another Router (point-to-point)
+     (Link ID) Neighboring Router ID: 192.168.0.5
+     (Link Data) Router Interface address: 192.168.10.17
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 192.168.10.16
+     (Link Data) Network Mask: 255.255.255.252
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+    Link connected to: a Transit Network
+     (Link ID) Designated Router address: 192.168.10.9
+     (Link Data) Router Interface address: 192.168.10.10
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+    Link connected to: another Router (point-to-point)
+     (Link ID) Neighboring Router ID: 192.168.0.2
+     (Link Data) Router Interface address: 192.168.10.6
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 100
+          
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 192.168.10.4
+     (Link Data) Network Mask: 255.255.255.252
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 100
+          
+          
+  LS age: 1531
+  Options: (No TOS-capability, DC)
+  LS Type: Router Links
+  Link State ID: 192.168.0.5
+  Advertising Router: 192.168.0.5
+  LS Seq Number: 80000009
+  Checksum: 0xA576
+  Length: 72
+  Number of Links: 4
+          
+    Link connected to: another Router (point-to-point)
+     (Link ID) Neighboring Router ID: 192.168.0.4
+     (Link Data) Router Interface address: 192.168.10.18
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 192.168.10.16
+     (Link Data) Network Mask: 255.255.255.252
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+    Link connected to: another Router (point-to-point)
+     (Link ID) Neighboring Router ID: 192.168.0.3
+     (Link Data) Router Interface address: 192.168.10.14
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+          
+    Link connected to: a Stub Network
+     (Link ID) Network/subnet number: 192.168.10.12
+     (Link Data) Network Mask: 255.255.255.252
+      Number of TOS metrics: 0
+       TOS 0 Metrics: 10
+\end{lstlisting}
+
+Router LSA o Link State ID i Advertising Router
+\texttt{192.168.0.2} zawiera jawne oznaczenie
+\texttt{AS Boundary Router}. ASBR jest zatem \textbf{R2}.
+Jego opis obejmuje łącze do R4 z kosztem 100 i do R3 z kosztem 10,
+każde wraz z opisem odpowiedniej podsieci stub.
+R1 po wyłączeniu OSPF nie jest ASBR; uczestniczy wyłącznie w RIP.
+
+\section{Uwagi końcowe}
+
+Zebrano pliki \texttt{R1.txt}, \texttt{R2.txt}, \texttt{R3.txt},
+\texttt{R4.txt} i \texttt{R5.txt}. Każdy zawiera końcowy wynik
+\texttt{show running-config}. Kopie źródłowych zapisów konsoli
+zachowano bez zmian w katalogu \texttt{wyniki/konsola}.
+
+Końcowy stan konfiguracji jest następujący: R1 używa RIPv2,
+R2 prowadzi redystrybucję RIP--OSPF, a R3--R5 pracują w OSPF
+w obszarze 0. Koszt Ethernet0/1 na R2 i R4 wynosi 100.
+Wszystkie routery zachowały własne adresy Loopback0.
+
+\subsection*{Ograniczenia zebranych danych}
+
+W części 3.3 utrwalony szczegółowy wydruk Router LSA obejmuje
+tylko R1. Analizę budowy LSA R3 uzupełniono opisanym wprost
+późniejszym odczytem z 3.6. Pierwotnej próby traceroute sprzed
+zmiany kosztu w 3.5 nie utrwalono; początkową drogę wywnioskowano
+z tablicy routingu. Zapisano natomiast wynik po zmianie kosztu
+oraz dodatkowy traceroute po ponownym jego obniżeniu, wykonany
+już po wdrożeniu RIP. Warunki tej dodatkowej próby opisano
+oddzielnie, bez utożsamiania jej z pierwotnym pomiarem.
+
+Materiały do oddania obejmują raport w formacie PDF oraz pięć
+kompletnych zapisów konsoli. Nazwa archiwum zgodna z instrukcją:
+\texttt{TD\_2026Z\_Lazouski.zip}.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{instrukcja}
+Instytut Telekomunikacji Politechniki Warszawskiej,
+\emph{Laboratorium sieci IP. Konfigurowanie podstawowych aspektów
+protokołu routingu OSPF}, XI.2024, punkty 3.1--3.7.
+
+\bibitem{logi}
+Zapisy sesji terminalowych \texttt{R1.txt}--\texttt{R5.txt},
+dostarczone przez autorów sprawozdania.
+
+\bibitem{lsa-types}
+Cisco Live, \emph{OSPF LSA Types Made Simple},
+\par\url{https://www.ciscolive.com/c/dam/r/ciscolive/global-event/docs/2025/pdf/CISCOU-2058.pdf}.
+
+\bibitem{neighbors}
+Cisco, \emph{Understand Show IP OSPF Neighbor Command Output},
+\par\url{https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13688-16.html}.
+
+\bibitem{rfc2328}
+J.~Moy, \emph{OSPF Version 2}, RFC 2328,
+\par\url{https://www.rfc-editor.org/rfc/rfc2328.html},
+rozdziały 9.4, 14 i 16.
+
+\bibitem{ospf-faq}
+Cisco, \emph{Review OSPF Frequently Asked Questions},
+\par\url{https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/9237-9.html}.
+
+\bibitem{rip-ref}
+Cisco, \emph{Cisco IOS IP Routing: RIP Command Reference},
+hasło auto-summary,
+\par\url{https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_rip/command/irr-cr-book/irr-cr-rip.html}.
+
+\bibitem{external-routes}
+Cisco, \emph{OSPF Type-5 Route Calculation Configuration Example},
+\par\url{https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/118799-configure-ospf-00.html}.
+\end{thebibliography}
+
+\end{document}
