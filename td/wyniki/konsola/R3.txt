@@ -1,0 +1,407 @@
+Last login: Wed Dec  2 20:27:33 on ttys004
+You have new mail.
+volodymyrkamenchuk@MacBook-Air-Volodimr ~ % telnet -e '#' 10.14.0.225 51503
+Telnet escape character is '#'.
+Trying 10.14.0.225...
+Connected to 10.14.0.225.
+Escape character is '#'.
+Connected to Dynamips VM "R3" (ID 4, type c3600) - Console port
+Press ENTER to get the prompt.
+ROMMON emulation microcode.
+
+                           Launching IOS image at 0x80008000...
+
+                                                               Smart Init is disabled. IOMEM set to: 5  
+
+                        Using iomem percentage: 5
+
+              Restricted Rights Legend
+
+Use, duplication, or disclosure by the Government is
+subject to restrictions as set forth in subparagraph
+(c) of the Commercial Computer Software - Restricted
+Rights clause at FAR sec. 52.227-19 and subparagraph
+(c) (1) (ii) of the Rights in Technical Data and Computer
+Software clause at DFARS sec. 252.227-7013.
+
+           cisco Systems, Inc.
+           170 West Tasman Drive
+           San Jose, California 95134-1706
+
+
+
+Cisco IOS Software, 3600 Software (C3640-A3JS-M), Version 12.4(25d), RELEASE SOFTWARE (fc1)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2010 by Cisco Systems, Inc.
+Compiled Wed 18-Aug-10 06:58 by prod_rel_team
+
+Cisco 3640 (R4700) processor (revision 0xFF) with 124928K/6144K bytes of memory.
+Processor board ID FF1045C5
+R4700 CPU at 100MHz, Implementation 33, Rev 1.2
+4 Ethernet interfaces
+DRAM configuration is 64 bits wide with parity enabled.
+125K bytes of NVRAM.
+8192K bytes of processor board System flash (Read/Write)
+
+SETUP: new interface Ethernet0/0 placed in "shutdown" state
+SETUP: new interface Ethernet0/1 placed in "shutdown" state
+SETUP: new interface Ethernet0/2 placed in "shutdown" state
+SETUP: new interface Ethernet0/3 placed in "shutdown" state
+
+
+Press RETURN to get started!
+
+
+*Mar  1 00:00:05.959: %LINEPROTO-5-UPDOWN: Line protocol on Interface VoIP-Null0, changed state to up
+*Mar  1 00:00:05.963: %LINK-3-UPDOWN: Interface Ethernet0/0, changed state to up
+*Mar  1 00:00:05.971: %LINK-3-UPDOWN: Interface Ethernet0/1, changed state to up
+*Mar  1 00:00:05.975: %LINK-3-UPDOWN: Interface Ethernet0/2, changed state to up
+*Mar  1 00:00:05.983: %LINK-3-UPDOWN: Interface Ethernet0/3, changed state to up
+*Mar  1 00:00:05.987: %LINEPROTO-5-UPDOWN: Line protocol on Interface IPv6-mpls, changed state to up
+*Mar  1 00:00:06.159: %SYS-5-CONFIG_I: Configured from memory by console
+*Mar  1 00:00:06.407: %SYS-5-RESTART: System restarted --
+Cisco IOS Software, 3600 Software (C3640-A3JS-M), Version 12.4(25d), RELEASE SOFTWARE (fc1)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2010 by Cisco Systems, Inc.
+Compiled Wed 18-Aug-10 06:58 by prod_rel_team
+*Mar  1 00:00:06.443: %SNMP-5-COLDSTART: SNMP agent on host R3 is undergoing a cold start
+*Mar  1 00:00:06.963: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/0, changed state to down
+*Mar  1 00:00:06.971: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/1, changed state to down
+*Mar  1 00:00:06.975: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/2, changed state to down
+*Mar  1 00:00:06.987: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/3, changed state to down
+*Mar  1 00:00:08.167: %LINK-5-CHANGED: Interface Ethernet0/0, changed state to administratively down
+*Mar  1 00:00:08.175: %LINK-5-CHANGED: Interface Ethernet0/1, changed state to administratively down
+*Mar  1 00:00:08.183: %LINK-5-CHANGED: Interface Ethernet0/2, changed state to administratively down
+*Mar  1 00:00:08.187: %LINK-5-CHANGED: Interface Ethernet0/3, changed state to administratively down 2026-12-02 20:02:25 KnWqQsJrw8TzVbrr 
+R3#
+R3#
+R3#enable
+R3#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+R3(config)#int e0/0
+R3(config-if)# ip address 192.168.10.13 255.255.255.252
+R3(config-if)# no shutdown
+R3(config-if)#int e0/2
+R3(config-if)# ip address 192.168.10.2 255.255.255.252
+R3(config-if)# no shutdown
+R3(config-if)#int e0/3
+R3(config-if)# ip address 192.168.10.9 255.255.255.252
+R3(config-if)# no shutdown
+R3(config-if)#end
+*Mar  1 01:07:20.387: %LINK-3-UPDOWN: Interface Ethernet0/0, changed state to up
+*Mar  1 01:07:20.435: %LINK-3-UPDOWN: Interface Ethernet0/2, changed state to up
+*Mar  1 01:07:20.447: %LINK-3-UPDOWN: Interface Ethernet0/3, changed state to up
+*Mar  1 01:07:21.387: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/0, changed state to up
+R3(config-if)#end
+*Mar  1 01:07:21.435: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/2, changed state to up
+*Mar  1 01:07:21.447: %LINEPROTO-5-UPDOWN: Line protocol on Interface Ethernet0/3, changed state to up
+R3(config-if)#end
+R3#
+R3#
+*Mar  1 01:07:40.399: %SYS-5-CONFIG_I: Configured from console by console
+R3#
+R3#
+R3#show cdp neighbors
+Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
+                  S - Switch, H - Host, I - IGMP, r - Repeater
+
+Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+R2               Eth 0/2            165        R S I      3640      Eth 0/2
+R4               Eth 0/3            175        R S I      3640      Eth 0/3
+R5               Eth 0/0            175        R S I      3640      Eth 0/0
+R3#
+R3#             
+R3#
+R3#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 3 subnets
+C       192.168.10.0 is directly connected, Ethernet0/2
+C       192.168.10.8 is directly connected, Ethernet0/3
+C       192.168.10.12 is directly connected, Ethernet0/0
+R3#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+R3(config)#int lo0
+R3(config-if)# ip address 192.168.0.3 255.255.255.255
+R3(config-if)#router ospf 1
+R3(config-router)# network 192.168.10.0 0.0.0.3 area 0
+R3(config-router)# network 192.168.10.8 0.0.0.3 area 0
+R3(config-router)# network 192.168.10.12 0.0.0.3 area 0
+R3(config-router)#end
+*Mar  1 01:34:30.307: %LINEPROTO-5-UPDOWN: Line protocol on Interface Loopback0, changed state to up
+R3(config-router)#end
+*Mar  1 01:35:10.643: %OSPF-5-ADJCHG: Process 1, Nbr 192.168.0.2 on Ethernet0/2 from LOADING to FULL, Loading Done
+R3(config-router)#end
+*Mar  1 01:35:20.903: %OSPF-5-ADJCHG: Process 1, Nbr 192.168.0.4 on Ethernet0/3 from LOADING to FULL, Loading Done
+R3(config-router)#end
+*Mar  1 01:36:00.807: %OSPF-5-ADJCHG: Process 1, Nbr 192.168.0.5 on Ethernet0/0 from LOADING to FULL, Loading Done
+R3(config-router)#end
+R3#
+*Mar  1 01:40:35.719: %SYS-5-CONFIG_I: Configured from console by consoleshow ip ospf
+R3#show ip ospf
+ Routing Process "ospf 1" with ID 192.168.0.3
+ Start time: 01:34:30.204, Time elapsed: 00:06:12.388
+ Supports only single TOS(TOS0) routes
+ Supports opaque LSA
+ Supports Link-local Signaling (LLS)
+ Supports area transit capability
+ Router is not originating router-LSAs with maximum metric
+ Initial SPF schedule delay 5000 msecs
+ Minimum hold time between two consecutive SPFs 10000 msecs
+ Maximum wait time between two consecutive SPFs 10000 msecs
+ Incremental-SPF disabled
+ Minimum LSA interval 5 secs
+ Minimum LSA arrival 1000 msecs
+ LSA group pacing timer 240 secs
+ Interface flood pacing timer 33 msecs
+ Retransmission pacing timer 66 msecs
+ Number of external LSA 0. Checksum Sum 0x000000
+ Number of opaque AS LSA 0. Checksum Sum 0x000000
+ Number of DCbitless external and opaque AS LSA 0
+ Number of DoNotAge external and opaque AS LSA 0
+ Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+ Number of areas transit capable is 0
+ External flood list length 0
+    Area BACKBONE(0)
+        Number of interfaces in this area is 3
+        Area has no authentication
+        SPF algorithm last executed 00:04:39.716 ago
+        SPF algorithm executed 6 times
+        Area ranges are
+        Number of LSA 11. Checksum Sum 0x052108
+        Number of opaque link LSA 0. Checksum Sum 0x000000
+        Number of DCbitless LSA 0
+        Number of indication LSA 0
+        Number of DoNotAge LSA 0
+        Flood list length 0
+          
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 5 subnets
+C       192.168.10.0 is directly connected, Ethernet0/2
+O       192.168.10.4 [110/20] via 192.168.10.10, 00:04:43, Ethernet0/3
+                     [110/20] via 192.168.10.1, 00:04:43, Ethernet0/2
+C       192.168.10.8 is directly connected, Ethernet0/3
+C       192.168.10.12 is directly connected, Ethernet0/0
+O       192.168.10.16 [110/20] via 192.168.10.14, 00:04:43, Ethernet0/0
+                      [110/20] via 192.168.10.10, 00:04:43, Ethernet0/3
+     192.168.11.0/30 is subnetted, 1 subnets
+O       192.168.11.0 [110/20] via 192.168.10.1, 00:04:44, Ethernet0/2
+     192.168.0.0/32 is subnetted, 1 subnets
+C       192.168.0.3 is directly connected, Loopback0
+R3#
+*Mar  1 01:51:05.699: %OSPF-5-ADJCHG: Process 1, Nbr 192.168.0.2 on Ethernet0/2 from LOADING to FULL, Loading Done
+R3#
+R3#conf t
+Enter configuration commands, one per line.  End with CNTL/Z.
+R3(config)#int e0/0
+R3(config-if)# ip ospf network point-to-point
+R3(config-if)#int e0/2
+R3(config-if)# ip ospf network point-to-point
+R3(config-if)#end
+R3#
+*Mar  1 01:51:18.019: %OSPF-5-ADJCHG: Process 1, Nbr 192.168.0.5 on Ethernet0/0 from FULL to DOWN, Neighbor Down: Interface down or detached
+*Mar  1 01:51:18.151: %OSPF-5-ADJCHG: Process 1, Nbr 192.168.0.2 on Ethernet0/2 from FULL to DOWN, Neighbor Down: Interface down or detached
+*Mar  1 01:51:18.355: %SYS-5-CONFIG_I: Configured from console by console
+R3#
+*Mar  1 01:51:19.071: %OSPF-5-ADJCHG: Process 1, Nbr 192.168.0.2 on Ethernet0/2 from LOADING to FULL, Loading Done
+*Mar  1 01:51:19.115: %OSPF-5-ADJCHG: Process 1, Nbr 192.168.0.5 on Ethernet0/0 from LOADING to FULL, Loading Done
+R3#
+*Mar  1 01:52:05.039: %OSPF-5-ADJCHG: Process 1, Nbr 192.168.0.5 on Ethernet0/0 from LOADING to FULL, Loading Done
+R3#show ip int brief
+Interface                  IP-Address      OK? Method Status                Protocol
+Ethernet0/0                192.168.10.13   YES manual up                    up      
+Ethernet0/1                unassigned      YES unset  administratively down down    
+Ethernet0/2                192.168.10.2    YES manual up                    up      
+Ethernet0/3                192.168.10.9    YES manual up                    up      
+Loopback0                  192.168.0.3     YES manual up                    up      
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#show ip route
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     192.168.10.0/30 is subnetted, 5 subnets
+C       192.168.10.0 is directly connected, Ethernet0/2
+O       192.168.10.4 [110/20] via 192.168.10.10, 00:07:53, Ethernet0/3
+                     [110/20] via 192.168.10.1, 00:07:53, Ethernet0/2
+C       192.168.10.8 is directly connected, Ethernet0/3
+C       192.168.10.12 is directly connected, Ethernet0/0
+O       192.168.10.16 [110/20] via 192.168.10.14, 00:07:53, Ethernet0/0
+                      [110/20] via 192.168.10.10, 00:07:53, Ethernet0/3
+     192.168.11.0/30 is subnetted, 1 subnets
+O IA    192.168.11.0 [110/20] via 192.168.10.1, 00:07:55, Ethernet0/2
+     192.168.0.0/32 is subnetted, 1 subnets
+C       192.168.0.3 is directly connected, Loopback0
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#show running-config
+Building configuration...
+
+Current configuration : 1221 bytes
+!
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R3
+!
+boot-start-marker
+boot-end-marker
+!
+!
+no aaa new-model
+memory-size iomem 5
+no ip icmp rate-limit unreachable
+!
+!
+ip cef
+no ip domain lookup
+!
+!
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+ip tcp synwait-time 5
+!         
+!         
+!         
+interface Loopback0
+ ip address 192.168.0.3 255.255.255.255
+!         
+interface Ethernet0/0
+ ip address 192.168.10.13 255.255.255.252
+ ip ospf network point-to-point
+ half-duplex
+!         
+interface Ethernet0/1
+ no ip address
+ shutdown 
+ half-duplex
+!         
+interface Ethernet0/2
+ ip address 192.168.10.2 255.255.255.252
+ ip ospf network point-to-point
+ half-duplex
+!         
+interface Ethernet0/3
+ ip address 192.168.10.9 255.255.255.252
+ half-duplex
+!         
+!         
+router ospf 1
+ log-adjacency-changes
+ network 192.168.10.0 0.0.0.3 area 0
+ network 192.168.10.8 0.0.0.3 area 0
+ network 192.168.10.12 0.0.0.3 area 0
+!         
+no ip http server
+ip forward-protocol nd
+!         
+!         
+!         
+!         
+!         
+!         
+control-plane
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+!         
+banner motd ^C 2026-12-02 20:02:25 KnWqQsJrw8TzVbrr ^C
+!         
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+line vty 0 4
+ login    
+!         
+!         
+end       
+          
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#
+R3#

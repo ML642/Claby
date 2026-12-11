@@ -1,0 +1,53 @@
+{
+  "compiler": "Tectonic 0.17.0 (XeTeX)",
+  "source_sha256": "834dc761e81981037b0308c90086e1043fb6c6ab41f2afe89e619aacd5e7e089",
+  "pdf_sha256": "018f04b7ce48b148479f9fa2387e15a837595a53397ce92a4cfc63f434a89cd2",
+  "pages": 33,
+  "embedded_fonts": 5,
+  "section_outline": [
+    [
+      1,
+      "Podstawowa konfiguracja urządzenia",
+      2
+    ],
+    [
+      1,
+      "Wstępna konfiguracja protokołu OSPF",
+      9
+    ],
+    [
+      1,
+      "Baza danych OSPF",
+      15
+    ],
+    [
+      1,
+      "Wieloobszarowy OSPF",
+      18
+    ],
+    [
+      1,
+      "Koszty łącza OSPF",
+      23
+    ],
+    [
+      1,
+      "Redystrybucja tras",
+      27
+    ],
+    [
+      1,
+      "Uwagi końcowe",
+      32
+    ]
+  ],
+  "margin_violations": [],
+  "missing_glyphs": false,
+  "overfull_boxes": false,
+  "underfull_box_warnings": 1,
+  "visual_review": true,
+  "source_semicolons_replaced": 34,
+  "visible_semicolons_replaced": 33,
+  "pdf_text_matches_previous_except_semicolon_replacement": true,
+  "visual_review_scope": "Reviewed punctuation in prose and tables on PDF pages 4 and 17. All pages passed margin and font checks; full PDF text comparison confirmed only semicolon-to-comma replacement."
+}

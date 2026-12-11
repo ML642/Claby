@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TemperatureConverter.App")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ccd7c43d76a644ff2f99322d50262f92410b5136")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+32ad2d0983d38671045a0143408585dd640f55f2")]
 [assembly: System.Reflection.AssemblyProductAttribute("TemperatureConverter.App")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TemperatureConverter.App")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

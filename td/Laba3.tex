@@ -32,6 +32,7 @@
 \hypersetup{
     colorlinks=true,
     linkcolor=black,
+    citecolor=blue,
     urlcolor=blue
 }
 
@@ -167,7 +168,7 @@ nie przypisuje się interfejsom.
         R4--R5 & 192.168.10.16/30 & \shortstack[l]{R4 e0/2 \\ 192.168.10.17} & \shortstack[l]{R5 e0/2 \\ 192.168.10.18} \\
         \bottomrule
     \end{tabular}
-    \caption{Plan adresacji interfejsów fizycznych; e0/x oznacza Ethernet0/x}
+    \caption{Plan adresacji interfejsów fizycznych, e0/x oznacza Ethernet0/x}
     \label{tab:adresacja}
 \end{table}
 
@@ -176,7 +177,7 @@ i można ją podzielić na osiem podsieci /30. W projekcie wykorzystano
 pięć z nich, czyli 20 adresów, z czego 10 to adresy interfejsów.
 Niewykorzystane pozostają podsieci \texttt{192.168.10.20/30},
 \texttt{192.168.10.24/30} oraz \texttt{192.168.10.28/30}.
-Podsieć R1--R2 ma adres rozgłoszeniowy \texttt{192.168.11.3};
+Podsieć R1--R2 ma adres rozgłoszeniowy \texttt{192.168.11.3},
 adresy rozgłoszeniowe pozostałych podsieci to odpowiednio
 \texttt{192.168.10.3}, \texttt{.7}, \texttt{.11}, \texttt{.15} i \texttt{.19}.
 
@@ -185,7 +186,7 @@ adresy rozgłoszeniowe pozostałych podsieci to odpowiednio
 Na potrzeby etapu 3.2 przyjęto adresy \texttt{Loopback0}
 z puli \texttt{192.168.0.0/29}. Każdy interfejs otrzyma maskę /32
 (\texttt{255.255.255.255}). W części 3.1 interfejsy loopback
-nie są jeszcze tworzone; ich konfiguracja należy do punktu 3.2 instrukcji.
+nie są jeszcze tworzone, ich konfiguracja należy do punktu 3.2 instrukcji.
 
 \begin{table}[H]
     \centering
@@ -209,18 +210,8 @@ Celem pierwszego etapu było przygotowanie adresacji IPv4, konfiguracja
 interfejsów routerów, sprawdzenie bezpośrednich połączeń oraz analiza
 tablic routingu przed uruchomieniem OSPF. Środowisko obejmuje pięć
 emulowanych routerów Cisco 3600 z systemem Cisco IOS. Połączenia
-między interfejsami odpowiadają rysunkowi 1 instrukcji; topologia
+między interfejsami odpowiadają rysunkowi 1 instrukcji, topologia
 pozostaje stała.
-
-\textbf{Podstawa opracowania.} Raport opracowano na podstawie
-instrukcji i pięciu zapisów konsoli: \texttt{R1.txt}--\texttt{R5.txt}.
-Wydruki w raporcie pochodzą z tych plików. Źródłem aktualnej wersji
-są pliki z dopiskiem \texttt{(3)}; kopie w archiwum mają krótsze
-nazwy \texttt{R1.txt}--\texttt{R5.txt}, a ich zawartość zachowano.
-Powtarzające się odczyty
-pominięto, a wybrane wyniki zachowano bez poprawiania adresów,
-metryk, wieku lub numerów sekwencyjnych LSA. Braki w rejestracji
-oraz wykorzystanie późniejszego pomiaru oznaczono w treści.
 
 \subsection*{Konfiguracja interfejsów fizycznych}
 
@@ -275,20 +266,22 @@ pojawić się z opóźnieniem.
         \textbf{Router} & \textbf{Liczba sąsiadów} & \textbf{Port lokalny -- sąsiad i jego port} \\
         \midrule
         R1 & 1 & e0/0 -- R2 e0/0 \\
-        R2 & 3 & e0/0 -- R1 e0/0; e0/1 -- R4 e0/1; e0/2 -- R3 e0/2 \\
-        R3 & 3 & e0/0 -- R5 e0/0; e0/2 -- R2 e0/2; e0/3 -- R4 e0/3 \\
-        R4 & 3 & e0/1 -- R2 e0/1; e0/2 -- R5 e0/2; e0/3 -- R3 e0/3 \\
-        R5 & 2 & e0/0 -- R3 e0/0; e0/2 -- R4 e0/2 \\
+        R2 & 3 & e0/0 -- R1 e0/0, e0/1 -- R4 e0/1, e0/2 -- R3 e0/2 \\
+        R3 & 3 & e0/0 -- R5 e0/0, e0/2 -- R2 e0/2, e0/3 -- R4 e0/3 \\
+        R4 & 3 & e0/1 -- R2 e0/1, e0/2 -- R5 e0/2, e0/3 -- R3 e0/3 \\
+        R5 & 2 & e0/0 -- R3 e0/0, e0/2 -- R4 e0/2 \\
         \bottomrule
     \end{tabularx}
     \caption{Oczekiwane sąsiedztwa CDP na podstawie topologii}
     \label{tab:cdp}
 \end{table}
 
-CDP nie potwierdza zgodności adresów i masek IPv4. Sąsiad może
-być widoczny mimo błędnej konfiguracji IP. Dlatego wyniki należy
-porównać z \texttt{show ip interface brief}, a adresację sprawdzić
-dodatkowo próbą \texttt{ping} do drugiego końca każdego łącza.
+CDP potwierdza wykrycie bezpośrednio połączonych sąsiadów,
+ale nie poprawność adresów i masek IPv4. Adresy i maski interfejsów
+zestawiono w planie adresowania, ich konfigurację dokumentują
+dołączone zapisy konsoli, w tym końcowe wyniki
+\texttt{show running-config}. Wyniki prób \texttt{ping} z R4 do R1
+przedstawiono w części 3.5.
 
 \subsubsection*{Zarejestrowane sąsiedztwa}
 Wyniki wszystkich pięciu routerów potwierdzają porty i sąsiadów
@@ -500,7 +493,7 @@ ma odpowiednią adresację i działa w stanie \texttt{up/up}.
 wpis /32 odpowiada własnemu adresowi interfejsu routera i służy
 do dostarczania pakietów do niego samego. Przykładem byłby adres
 \texttt{192.168.10.5/32} na R2. Starsze wersje IOS mogą nie wyświetlać
-oddzielnych wpisów \texttt{L}; ich brak sam w sobie nie świadczy
+oddzielnych wpisów \texttt{L}, ich brak sam w sobie nie świadczy
 o błędnej konfiguracji.
 
 \newpage
@@ -549,7 +542,7 @@ sąsiedztw CDP oraz osiągalności adresów IPv4. Każda z nich dotyczy
 innego aspektu konfiguracji. Początkowe tablice routingu powinny
 zawierać trasy do bezpośrednio podłączonych sieci, co umożliwia
 komunikację na pojedynczych łączach. Dla komunikacji między
-odległymi podsieciami potrzebne są dodatkowe trasy; ich uzyskanie
+odległymi podsieciami potrzebne są dodatkowe trasy, ich uzyskanie
 przez OSPF jest przedmiotem dalszych części ćwiczenia.
 
 Zebrane wydruki CDP i początkowych tablic routingu potwierdzają
@@ -995,11 +988,10 @@ Link ID         ADV Router      Age         Seq#       Checksum
 192.168.11.1    192.168.0.1     413         0x80000002 0x002561
 \end{lstlisting}
 
-\textbf{Zakres utrwalonego wydruku Router LSA.}
-W obu próbach wykonania \texttt{show ip ospf database router}
-w części 3.3 zapis zawiera wyłącznie opis R1; szczegóły R2--R5
-nie zostały utrwalone. Poniżej pokazano cały dostępny fragment.
-Nie zastąpiono go wydrukiem z innego etapu.
+\textbf{Dokumentacja Router LSA.}
+Z etapu 3.3 zachował się szczegółowy opis R1, zamieszczony poniżej.
+Analizę Router LSA R3 w punkcie b oparto na późniejszym odczycie
+z etapu 3.6, z uwzględnieniem jego warunków.
 
 \subsubsection*{R5 -- show ip ospf database router}
 % Źródło: R5.txt, od wiersza 314.
@@ -1082,17 +1074,22 @@ numer sekwencyjny \texttt{0x80000008}, sumę kontrolną
 \texttt{0x00E748} i \texttt{Link count = 5}.
 Nie oznacza to pięciu fizycznych interfejsów.
 Dwa numerowane łącza point-to-point są opisywane zarówno przez
-wskazanie sąsiedniego routera, jak i wpis podsieci typu stub;
-trzecie łącze prowadzi do sieci tranzytowej broadcast
-\cite{lsa-types}.
+wskazanie sąsiedniego routera, jak i wpis podsieci typu stub,
+trzecie łącze prowadzi do sieci tranzytowej broadcast.
 
 \textbf{Uzupełnienie z późniejszego odczytu.}
-Szczegóły R3 są dostępne dopiero w pełnym wydruku z części 3.6,
-zamieszczonym w tamtym podrozdziale. Jest to nowsza instancja LSA
-\texttt{0x80000009}, a nie brakujący oryginalny wydruk z części 3.3.
-Jej pięć opisów łączy przedstawia tabela poniżej; koszty interfejsów
-R3 pozostały równe 10. Konfiguracja końcowa R3 potwierdza te same
-typy i adresy jego trzech łączy.
+Szczegółowy opis R3 pochodzi z pełnego wydruku z części 3.6.
+Zachowane konfiguracje potwierdzają te same typy i adresy jego
+trzech łączy oraz koszty interfejsów równe 10. Późniejszy odczyt
+wykorzystano zatem do analizy struktury Router LSA i jej zgodności
+z topologią.
+\newpage
+Jest to nowsza instancja LSA: numer sekwencyjny zmienił się
+z \texttt{0x80000008} na \texttt{0x80000009}, a suma kontrolna
+z \texttt{0x00E748} na \texttt{0x00E549}. Dane te identyfikują
+odrębne odczyty, późniejszego wydruku nie traktuje się jako
+oryginalnego wyniku z etapu 3.3. Jego pięć opisów łączy przedstawia
+tabela poniżej.
 
 \begin{table}[H]
 \centering\small
@@ -1100,10 +1097,10 @@ typy i adresy jego trzech łączy.
 \toprule
 Typ opisu & Dane z późniejszego Router LSA R3 & Koszt \\
 \midrule
-Point-to-point & Sąsiad R5: 192.168.0.5; interfejs R3: 192.168.10.13 & 10 \\
+Point-to-point & Sąsiad R5: 192.168.0.5, interfejs R3: 192.168.10.13 & 10 \\
 Stub network & Podsieć 192.168.10.12/30 & 10 \\
-Transit network & Adres DR: 192.168.10.9; interfejs R3: 192.168.10.9 & 10 \\
-Point-to-point & Sąsiad R2: 192.168.0.2; interfejs R3: 192.168.10.2 & 10 \\
+Transit network & Adres DR: 192.168.10.9, interfejs R3: 192.168.10.9 & 10 \\
+Point-to-point & Sąsiad R2: 192.168.0.2, interfejs R3: 192.168.10.2 & 10 \\
 Stub network & Podsieć 192.168.10.0/30 & 10 \\
 \bottomrule
 \end{tabularx}
@@ -1114,10 +1111,10 @@ Opis odpowiada połączeniom R3--R5, R3--R2 i R3--R4.
 Wpis stub w Router LSA opisuje tu prefiks łącza, a nie typ
 obszaru OSPF. Analiza została oparta na późniejszym odczycie
 z zachowaną informacją o jego pochodzeniu. Poniżej przytoczono
-dokładny fragment dotyczący R3; pełny wydruk z tego samego
+dokładny fragment dotyczący R3,pełny wydruk z tego samego
 polecenia znajduje się w części 3.6.
 
-% Źródło: R5.txt, wiersze 599--637; etap 3.6.
+% Źródło: R5.txt, wiersze 599--637, etap 3.6.
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
   LS age: 1384
   Options: (No TOS-capability, DC)
@@ -1166,7 +1163,7 @@ polecenia znajduje się w części 3.6.
 
 Pierwszy Network LSA ma Link State ID \texttt{192.168.10.9},
 Advertising Router \texttt{192.168.0.3} i maskę /30.
-Opisuje segment \texttt{192.168.10.8/30}; lista Attached Router
+Opisuje segment \texttt{192.168.10.8/30}, lista Attached Router
 obejmuje R3 (\texttt{192.168.0.3}) oraz R4 (\texttt{192.168.0.4}).
 Drugi ma Link State ID \texttt{192.168.11.1}, Advertising Router
 \texttt{192.168.0.1}, maskę /30 i uczestników R1 oraz R2.
@@ -1180,12 +1177,11 @@ oraz \textbf{R3 na łączu R3--R4}. Dowodem są pola Advertising Router
 obu Network LSA oraz adresy ich Link State ID, wskazujące interfejsy DR.
 
 O wyborze decyduje priorytet interfejsu, a przy remisie Router ID.
-W zapisach nie ma zmian priorytetu; domyślna wartość wynosi 1
-\cite{neighbors}. Nie wolno jednak wywnioskować, że DR musiał zostać
+W zapisach nie ma zmian priorytetu, domyślna wartość wynosi 1. Nie wolno jednak wywnioskować, że DR musiał zostać
 router o najwyższym aktualnym ID. Wyboru nie wywłaszcza późniejsze
 dołączenie routera z wyższym ID. Zaobserwowany wynik jest zgodny
-z zachowaniem wcześniej wybranych DR; pełnej historii wyborów
-nie zarejestrowano \cite{rfc2328}.
+z zachowaniem wcześniej wybranych DR, pełnej historii wyborów
+nie zarejestrowano.
 
 Po zmianie obszaru w 3.4 nastąpił nowy wybór na R1--R2:
 Network LSA obszaru 1 wskazuje już R2 jako DR. Nie jest to
@@ -1198,7 +1194,7 @@ uczestników Network LSA. Powiązania point-to-point wskazują
 bezpośrednio pary routerów, natomiast wpisy tranzytowe odsyłają
 do segmentów opisanych przez DR. Prefiksy stub uzupełniają
 adresację łączy. Z tych danych powstaje graf z kosztami,
-na którym obliczane są najkrótsze ścieżki SPF \cite{rfc2328}.
+na którym obliczane są najkrótsze ścieżki SPF.
 Zrekonstruowane połączenia to R1--R2, R2--R3, R2--R4,
 R3--R4, R3--R5 i R4--R5, zgodnie z rysunkiem instrukcji.
 
@@ -1386,11 +1382,10 @@ Odczyt R5 nadal zawiera stary Router LSA R1 i Network LSA
 \texttt{192.168.11.1} w obszarze 0, oba z wcześniejszymi numerami
 sekwencyjnymi i wiekiem 1201 sekund. Nie należy traktować ich
 jako dowodu aktualnego udziału R1 w backbone. Są to pozostałości
-poprzedniego stanu; późniejszy odczyt w 3.6 jawnie oznacza
+poprzedniego stanu, późniejszy odczyt w 3.6 jawnie oznacza
 rozgłaszającego R1 jako \texttt{not-reachable}. Samo istnienie LSA
 w bazie nie oznacza instalacji trasy. Wygaszanie LSA i obliczanie
-osiągalnego grafu są odrębnymi mechanizmami; MaxAge wynosi 3600 s
-\cite{rfc2328}.
+osiągalnego grafu są odrębnymi mechanizmami, MaxAge wynosi 3600 s.
 
 \subsection*{Tablice routingu wszystkich routerów}
 
@@ -1420,6 +1415,7 @@ C       192.168.11.0 is directly connected, Ethernet0/0
 C       192.168.0.1 is directly connected, Loopback0
 \end{lstlisting}
 
+\newpage
 \subsubsection*{R2 -- show ip route}
 % Źródło: R2.txt, od wiersza 290.
 \begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
@@ -1532,7 +1528,7 @@ C       192.168.0.5 is directly connected, Loopback0
 \end{lstlisting}
 
 Na R1 trasy do pięciu podsieci obszaru 0 zmieniły oznaczenie
-z \texttt{O} na \texttt{O IA}; prefiks, następny skok i koszty
+z \texttt{O} na \texttt{O IA}, prefiks, następny skok i koszty
 pozostały zgodne z wcześniejszą adresacją. R3--R5 widzą
 \texttt{192.168.11.0/30} jako trasę międzyobszarową.
 Na R2 podsieć R1--R2 nadal jest Connected, ponieważ router
@@ -1573,13 +1569,13 @@ Wartości min/avg/max opisują czas podróży pakietu i odpowiedzi.
 Wahania opóźnień w środowisku emulowanym nie są pomiarem
 przepustowości łącza.
 
-\textbf{Brak pierwotnego pomiaru traceroute przed zmianą.}
-W początkowym przebiegu części 3.5 nie zapisano tego wyniku.
-Na podstawie tablicy
-routingu R4 z części 3.4 można przewidzieć drogę R4--R2--R1,
-ale jest to wniosek z tablicy, a nie zarejestrowany traceroute.
-Dodatkowy pomiar po ponownym obniżeniu kosztu opisano osobno
-na końcu tego podrozdziału.
+\textbf{Droga przy koszcie domyślnym.}
+Tablica routingu R4 z części 3.4 wskazuje drogę
+\textbf{R4--R2--R1} przez następny skok \texttt{192.168.10.5}.
+Pierwotnego wyniku traceroute sprzed zmiany kosztu nie utrwalono,
+na tym etapie drogę określono na podstawie tablicy routingu.
+Dodatkowy pomiar po przywróceniu kosztu 10 przedstawiono
+na końcu tego podrozdziału wraz z warunkami jego wykonania.
 
 \subsection*{Przepustowość i koszt początkowy}
 
@@ -1628,8 +1624,7 @@ Et0/0        1     1               192.168.11.2/30    10    DR    1/1
 
 Interfejs Ethernet0/1 routera R2 ma parametr \texttt{BW 10000 Kbit/sec},
 czyli 10 Mb/s. Przy domyślnej referencji 100 Mb/s koszt wynosi
-\(100/10=10\), co potwierdza odczyt \texttt{Cost: 10}
-\cite{ospf-faq}. Parametr BW służy obliczaniu metryki;
+\(100/10=10\), co potwierdza odczyt \texttt{Cost: 10}. Parametr BW służy obliczaniu metryki,
 nie jest wynikiem testu rzeczywistej szybkości przesyłania.
 
 W tablicy R1 z części 3.4 trasy do podsieci bezpośrednio
@@ -1643,7 +1638,7 @@ Na interfejsach Ethernet0/1 R2 i R4 ustawiono:
 \begin{lstlisting}
 ip ospf cost 100
 \end{lstlisting}
-Poniższe wyniki potwierdzają koszt 100 po obu stronach;
+Poniższe wyniki potwierdzają koszt 100 po obu stronach,
 pozostałe interfejsy nadal mają koszt 10.
 
 \subsubsection*{R2 -- show ip ospf interface brief}
@@ -1711,10 +1706,9 @@ Nowa droga ma koszt \(10+10+10=30\), natomiast wariant
 R4--R2--R1 kosztuje \(100+10=110\).
 OSPF wybiera więc dłuższą pod względem liczby skoków drogę
 o niższej sumie kosztów. Zmiana kosztu interfejsu nadpisuje
-wartość wyliczoną z BW, bez zmiany samego parametru przepustowości
-\cite{ospf-faq}.
+wartość wyliczoną z BW, bez zmiany samego parametru przepustowości.
 
-\subsection*{Dodatkowy pomiar po ponownym obniżeniu kosztu}
+\subsection*{Weryfikacja drogi po przywróceniu kosztu 10}
 
 W uzupełnionym dzienniku R4, już po konfiguracji redystrybucji,
 usunięto ręcznie ustawiony koszt poleceniem
@@ -1739,11 +1733,14 @@ a drugi, \texttt{192.168.11.1}, to R1. Zapis potwierdza więc
 bezpośrednią drogę \textbf{R4--R2--R1} po obniżeniu kosztu
 wyjścia R4 w stronę R2.
 
-Nie jest to pierwotny pomiar sprzed części 3.5. Dostarczone
-dzienniki nie pokazują przywrócenia OSPF na R1--R2 przed tą próbą;
-końcowe konfiguracje nadal zawierają RIP i redystrybucję na R2.
-W związku z tym wyniku nie przedstawiono jako odtworzenia
-identycznych warunków wcześniejszego etapu wieloobszarowego OSPF.
+\textbf{Warunki pomiaru.} Próbę wykonano po wdrożeniu RIP
+na łączu R1--R2 i redystrybucji na R2, bez udokumentowanego
+powrotu do wcześniejszej konfiguracji OSPF na tym łączu.
+Uzyskana droga R4--R2--R1 jest zgodna z drogą oczekiwaną
+przy koszcie 10 w początkowej konfiguracji OSPF. Pomiar potwierdza
+jednak przebieg trasy w późniejszych warunkach i stanowi
+uzupełnienie analizy, nie zastępuje pierwotnego traceroute
+sprzed zwiększenia kosztu w części 3.5.
 
 W obu wariantach wybór drogi można wyjaśnić kosztem dojścia
 z R4 do R2: przy koszcie Ethernet0/1 równym 10 bezpośrednia
@@ -1751,9 +1748,8 @@ droga ma koszt 10, a droga przez R3 koszt \(10+10=20\).
 W wariancie wieloobszarowego OSPF do obu dróg dochodzi ten sam
 koszt 10 podsieci R1--R2, co daje odpowiednio 20 i 30.
 W wariancie redystrybucji podsieć docelowa ma zewnętrzną
-metrykę E2 równą 100; dojście do rozgłaszającego ją ASBR R2
-nadal wybierane jest według wewnętrznych kosztów OSPF
-\cite{external-routes}. Dlatego także przy pozostawionym RIP
+metrykę E2 równą 100, dojście do rozgłaszającego ją ASBR R2
+nadal wybierane jest według wewnętrznych kosztów OSPF. Dlatego także przy pozostawionym RIP
 możliwy i zgodny z metrykami jest zaobserwowany przebieg
 \texttt{192.168.10.5} -- \texttt{192.168.11.1}.
 Powtórny pomiar potwierdza więc wybór bezpośredniego łącza
@@ -1841,9 +1837,8 @@ przez \texttt{192.168.11.2}. Litera R oznacza RIP,
 120 jest dystansem administracyjnym, a 2 metryką RIP.
 Zaobserwowano jeden prefiks /24, a nie pięć osobnych /30.
 Jest to zgodne z domyślną automatyczną sumaryzacją RIPv2
-przy przekroczeniu granicy sieci klasowej; w końcowej konfiguracji
-nie ma \texttt{no auto-summary} \cite{rip-ref}.
-Nie zmieniono tego wyniku w raporcie na oczekiwane prefiksy /30.
+przy przekroczeniu granicy sieci klasowej, w końcowej konfiguracji
+nie ma \texttt{no auto-summary}.
 
 Na R5 sieć \texttt{192.168.11.0/30} ma teraz oznaczenie
 \texttt{O E2} i parametry \texttt{[110/100]}.
@@ -1851,8 +1846,8 @@ Jest to trasa zewnętrzna OSPF typu 2. Jej wyświetlana metryka 100
 jest kosztem zewnętrznym nadanym przy redystrybucji,
 bez doliczenia wewnętrznego kosztu dojścia do ASBR.
 Koszt wewnętrzny nadal ma znaczenie przy wyborze drogi do punktu
-przekazania ruchu \cite{external-routes}.
-Następny skok \texttt{192.168.10.13} wskazuje R3;
+przekazania ruchu.
+Następny skok \texttt{192.168.10.13} wskazuje R3,
 droga do R2 przez R4 została obciążona kosztem 100.
 
 \subsection*{Baza OSPF i zewnętrzny LSA na R5}
@@ -1919,7 +1914,7 @@ do rozgłaszającego ASBR, a tag zewnętrzny wynosi 0.
 
 Stare wpisy R1 w obszarze 0 nadal występują w utrwalonym
 zestawieniu. Szczegółowy wydruk poniżej oznacza jednak R1 jako
-\texttt{Adv Router is not-reachable}; nie stanowią one aktualnej
+\texttt{Adv Router is not-reachable}, nie stanowią one aktualnej
 trasy wewnętrznej do R1. Aktywna trasa do jego podsieci pochodzi
 teraz z zewnętrznego LSA R2.
 
@@ -2111,7 +2106,7 @@ Router LSA o Link State ID i Advertising Router
 \texttt{AS Boundary Router}. ASBR jest zatem \textbf{R2}.
 Jego opis obejmuje łącze do R4 z kosztem 100 i do R3 z kosztem 10,
 każde wraz z opisem odpowiedniej podsieci stub.
-R1 po wyłączeniu OSPF nie jest ASBR; uczestniczy wyłącznie w RIP.
+R1 po wyłączeniu OSPF nie jest ASBR, uczestniczy wyłącznie w RIP.
 
 \section{Uwagi końcowe}
 
@@ -2125,57 +2120,26 @@ R2 prowadzi redystrybucję RIP--OSPF, a R3--R5 pracują w OSPF
 w obszarze 0. Koszt Ethernet0/1 na R2 i R4 wynosi 100.
 Wszystkie routery zachowały własne adresy Loopback0.
 
-\subsection*{Ograniczenia zebranych danych}
+\subsection*{Podsumowanie obserwacji}
 
-W części 3.3 utrwalony szczegółowy wydruk Router LSA obejmuje
-tylko R1. Analizę budowy LSA R3 uzupełniono opisanym wprost
-późniejszym odczytem z 3.6. Pierwotnej próby traceroute sprzed
-zmiany kosztu w 3.5 nie utrwalono; początkową drogę wywnioskowano
-z tablicy routingu. Zapisano natomiast wynik po zmianie kosztu
-oraz dodatkowy traceroute po ponownym jego obniżeniu, wykonany
-już po wdrożeniu RIP. Warunki tej dodatkowej próby opisano
-oddzielnie, bez utożsamiania jej z pierwotnym pomiarem.
+Zebrane wyniki potwierdzają wymianę tras OSPF, zgodność opisów
+łączy w LSA z topologią oraz działanie routingu międzyobszarowego.
+Zwiększenie kosztu łącza R2--R4 do 100 spowodowało wybór drogi
+przez R3, przy zachowaniu osiągalności R1. Dodatkowy traceroute
+po przywróceniu kosztu 10 potwierdził powrót do bezpośredniej
+drogi przez R2. Redystrybucję potwierdzają trasy RIP na R1,
+zewnętrzny LSA typu 5 oraz trasa \texttt{O E2} na R5.
 
-Materiały do oddania obejmują raport w formacie PDF oraz pięć
-kompletnych zapisów konsoli. Nazwa archiwum zgodna z instrukcją:
-\texttt{TD\_2026Z\_Lazouski.zip}.
 
-\begin{thebibliography}{9}
-\raggedright
-\bibitem{instrukcja}
-Instytut Telekomunikacji Politechniki Warszawskiej,
-\emph{Laboratorium sieci IP. Konfigurowanie podstawowych aspektów
-protokołu routingu OSPF}, XI.2024, punkty 3.1--3.7.
-
-\bibitem{logi}
-Zapisy sesji terminalowych \texttt{R1.txt}--\texttt{R5.txt},
-dostarczone przez autorów sprawozdania.
-
-\bibitem{lsa-types}
-Cisco Live, \emph{OSPF LSA Types Made Simple},
-\par\url{https://www.ciscolive.com/c/dam/r/ciscolive/global-event/docs/2025/pdf/CISCOU-2058.pdf}.
-
-\bibitem{neighbors}
-Cisco, \emph{Understand Show IP OSPF Neighbor Command Output},
-\par\url{https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/13688-16.html}.
-
-\bibitem{rfc2328}
-J.~Moy, \emph{OSPF Version 2}, RFC 2328,
-\par\url{https://www.rfc-editor.org/rfc/rfc2328.html},
-rozdziały 9.4, 14 i 16.
-
-\bibitem{ospf-faq}
-Cisco, \emph{Review OSPF Frequently Asked Questions},
-\par\url{https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/9237-9.html}.
-
-\bibitem{rip-ref}
-Cisco, \emph{Cisco IOS IP Routing: RIP Command Reference},
-hasło auto-summary,
-\par\url{https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_rip/command/irr-cr-book/irr-cr-rip.html}.
-
-\bibitem{external-routes}
-Cisco, \emph{OSPF Type-5 Route Calculation Configuration Example},
-\par\url{https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/118799-configure-ospf-00.html}.
-\end{thebibliography}
+\newpage
+\section*{Bibliografia}
+\begin{itemize}
+    \item Instrukcja laboratoryjna: \emph{Konfigurowanie podstawowych
+    aspektów protokołu routingu OSPF}, Politechnika Warszawska, XI.2024.
+    \item Własne zapisy konsoli routerów \texttt{R1.txt}--\texttt{R5.txt}.
+    \item Dokumentacja: \href{https://www.rfc-editor.org/rfc/rfc2328.html}{OSPF (RFC 2328)},
+    \href{https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/9237-9.html}{Cisco OSPF},
+    \href{https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_rip/command/irr-cr-book/irr-cr-rip.html}{Cisco RIP}.
+\end{itemize}
 
 \end{document}

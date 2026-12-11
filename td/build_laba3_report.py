@@ -89,6 +89,18 @@ sec1 = sec1.replace('Przed uruchomieniem OSPF na każdym routerze należy zebra�
                     'Przed uruchomieniem OSPF na każdym routerze zebrano pełny\nwynik polecenia')
 sec1 = sec1.replace('Są to polecenia do wykonania, a nie zapis\nuzyskanych odpowiedzi:',
                     'Są to przykłady dodatkowej kontroli adresacji; w zapisach części 3.1\nnie utrwalono wyników tych prób:')
+old_cdp_note = r'''CDP nie potwierdza zgodności adresów i masek IPv4. Sąsiad może
+być widoczny mimo błędnej konfiguracji IP. Dlatego wyniki należy
+porównać z \texttt{show ip interface brief}, a adresację sprawdzić
+dodatkowo próbą \texttt{ping} do drugiego końca każdego łącza.'''
+new_cdp_note = r'''CDP potwierdza wykrycie bezpośrednio połączonych sąsiadów,
+ale nie poprawność adresów i masek IPv4. Adresy i maski interfejsów
+zestawiono w planie adresowania; ich konfigurację dokumentują
+dołączone zapisy konsoli, w tym końcowe wyniki
+\texttt{show running-config}. Wyniki prób \texttt{ping} z R4 do R1
+przedstawiono w części 3.5.'''
+assert old_cdp_note in sec1
+sec1 = sec1.replace(old_cdp_note, new_cdp_note, 1)
 old_verification = r'''\textit{Miejsce na rzeczywiste wyniki weryfikacji R1--R5:
 wydruki CDP, stan interfejsów i opis ewentualnych rozbieżności.
 Brak zapisów konsoli w dostarczonych materiałach.}'''
@@ -543,7 +555,6 @@ Zaobserwowano jeden prefiks /24, a nie pięć osobnych /30.
 Jest to zgodne z domyślną automatyczną sumaryzacją RIPv2
 przy przekroczeniu granicy sieci klasowej; w końcowej konfiguracji
 nie ma \texttt{no auto-summary} \cite{rip-ref}.
-Nie zmieniono tego wyniku w raporcie na oczekiwane prefiksy /30.
 
 Na R5 sieć \texttt{192.168.11.0/30} ma teraz oznaczenie
 \texttt{O E2} i parametry \texttt{[110/100]}.
@@ -654,6 +665,7 @@ Cisco, \emph{OSPF Type-5 Route Calculation Configuration Example},
 sec7 = sec7.replace('\n\\url{', '\n\\par\\url{')
 
 new = prefix + sec1 + sec2 + sec3 + sec4 + sec5 + sec6 + sec7
+new = new.replace(';', ',')
 target.write_text(new, encoding='utf-8')
 (ROOT / 'Laba3').write_text(new, encoding='utf-8')
 out = ROOT / 'wyniki' / 'konsola'

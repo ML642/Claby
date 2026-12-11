@@ -1,0 +1,6 @@
+CDP paragraph revision: compilation and PDF layout checks passed.
+Visual review completed for changed pages: [3, 4, 32, 33].
+PDF pages: 33; embedded fonts: 5.
+All 50 source excerpts remain verbatim.
+Five console logs match archived copies.
+Both ZIP archives passed integrity and content checks.

@@ -1,0 +1,354 @@
+[
+  {
+    "router": "R1",
+    "original_file": "R1 (3).txt",
+    "line_start": 105,
+    "line_end": 110,
+    "command": "show cdp neighbors"
+  },
+  {
+    "router": "R2",
+    "original_file": "R2 (3).txt",
+    "line_start": 107,
+    "line_end": 114,
+    "command": "show cdp neighbors"
+  },
+  {
+    "router": "R3",
+    "original_file": "R3 (3).txt",
+    "line_start": 104,
+    "line_end": 111,
+    "command": "show cdp neighbors"
+  },
+  {
+    "router": "R4",
+    "original_file": "R4 (3).txt",
+    "line_start": 164,
+    "line_end": 171,
+    "command": "show cdp neighbors"
+  },
+  {
+    "router": "R5",
+    "original_file": "R5 (3).txt",
+    "line_start": 100,
+    "line_end": 106,
+    "command": "show cdp neighbors"
+  },
+  {
+    "router": "R4",
+    "original_file": "R4 (3).txt",
+    "line_start": 153,
+    "line_end": 158,
+    "command": "show ip int brief"
+  },
+  {
+    "router": "R1",
+    "original_file": "R1 (3).txt",
+    "line_start": 111,
+    "line_end": 123,
+    "command": "show ip route"
+  },
+  {
+    "router": "R2",
+    "original_file": "R2 (3).txt",
+    "line_start": 116,
+    "line_end": 131,
+    "command": "show ip route"
+  },
+  {
+    "router": "R3",
+    "original_file": "R3 (3).txt",
+    "line_start": 115,
+    "line_end": 129,
+    "command": "show ip route"
+  },
+  {
+    "router": "R4",
+    "original_file": "R4 (3).txt",
+    "line_start": 174,
+    "line_end": 188,
+    "command": "show ip route"
+  },
+  {
+    "router": "R5",
+    "original_file": "R5 (3).txt",
+    "line_start": 115,
+    "line_end": 128,
+    "command": "show ip route"
+  },
+  {
+    "router": "R1",
+    "original_file": "R1 (3).txt",
+    "line_start": 154,
+    "line_end": 189,
+    "command": "show ip ospf"
+  },
+  {
+    "router": "R2",
+    "original_file": "R2 (3).txt",
+    "line_start": 180,
+    "line_end": 215,
+    "command": "show ip ospf"
+  },
+  {
+    "router": "R3",
+    "original_file": "R3 (3).txt",
+    "line_start": 149,
+    "line_end": 184,
+    "command": "show ip ospf"
+  },
+  {
+    "router": "R4",
+    "original_file": "R4 (3).txt",
+    "line_start": 210,
+    "line_end": 245,
+    "command": "show ip ospf"
+  },
+  {
+    "router": "R5",
+    "original_file": "R5 (3).txt",
+    "line_start": 153,
+    "line_end": 188,
+    "command": "show ip ospf"
+  },
+  {
+    "router": "R1",
+    "original_file": "R1 (3).txt",
+    "line_start": 206,
+    "line_end": 226,
+    "command": "show ip route"
+  },
+  {
+    "router": "R2",
+    "original_file": "R2 (3).txt",
+    "line_start": 228,
+    "line_end": 249,
+    "command": "show ip route"
+  },
+  {
+    "router": "R3",
+    "original_file": "R3 (3).txt",
+    "line_start": 201,
+    "line_end": 223,
+    "command": "show ip route"
+  },
+  {
+    "router": "R4",
+    "original_file": "R4 (3).txt",
+    "line_start": 253,
+    "line_end": 275,
+    "command": "show ip route"
+  },
+  {
+    "router": "R5",
+    "original_file": "R5 (3).txt",
+    "line_start": 203,
+    "line_end": 225,
+    "command": "show ip route"
+  },
+  {
+    "router": "R5",
+    "original_file": "R5 (3).txt",
+    "line_start": 296,
+    "line_end": 313,
+    "command": "show ip ospf database"
+  },
+  {
+    "router": "R5",
+    "original_file": "R5 (3).txt",
+    "line_start": 314,
+    "line_end": 334,
+    "command": "show ip ospf database router"
+  },
+  {
+    "router": "R5",
+    "original_file": "R5 (3).txt",
+    "line_start": 338,
+    "line_end": 368,
+    "command": "show ip ospf database network"
+  },
+  {
+    "router": "R5",
+    "original_file": "R5 (3).txt",
+    "line_start": 599,
+    "line_end": 637,
+    "command": "show ip ospf database router",
+    "fragment": true,
+    "stage": "3.6"
+  },
+  {
+    "router": "R1",
+    "original_file": "R1 (3).txt",
+    "line_start": 255,
+    "line_end": 277,
+    "command": "show ip ospf database"
+  },
+  {
+    "router": "R1",
+    "original_file": "R1 (3).txt",
+    "line_start": 278,
+    "line_end": 342,
+    "command": "show ip ospf database summary"
+  },
+  {
+    "router": "R5",
+    "original_file": "R5 (3).txt",
+    "line_start": 383,
+    "line_end": 405,
+    "command": "show ip ospf database"
+  },
+  {
+    "router": "R5",
+    "original_file": "R5 (3).txt",
+    "line_start": 406,
+    "line_end": 422,
+    "command": "show ip ospf database summary"
+  },
+  {
+    "router": "R1",
+    "original_file": "R1 (3).txt",
+    "line_start": 354,
+    "line_end": 374,
+    "command": "show ip route"
+  },
+  {
+    "router": "R2",
+    "original_file": "R2 (3).txt",
+    "line_start": 290,
+    "line_end": 311,
+    "command": "show ip route"
+  },
+  {
+    "router": "R3",
+    "original_file": "R3 (3).txt",
+    "line_start": 255,
+    "line_end": 277,
+    "command": "show ip route"
+  },
+  {
+    "router": "R4",
+    "original_file": "R4 (3).txt",
+    "line_start": 302,
+    "line_end": 324,
+    "command": "show ip route"
+  },
+  {
+    "router": "R5",
+    "original_file": "R5 (3).txt",
+    "line_start": 437,
+    "line_end": 459,
+    "command": "show ip route"
+  },
+  {
+    "router": "R4",
+    "original_file": "R4 (3).txt",
+    "line_start": 327,
+    "line_end": 332,
+    "command": "ping 192.168.11.1"
+  },
+  {
+    "router": "R4",
+    "original_file": "R4 (3).txt",
+    "line_start": 336,
+    "line_end": 341,
+    "command": "ping 192.168.11.1"
+  },
+  {
+    "router": "R2",
+    "original_file": "R2 (3).txt",
+    "line_start": 317,
+    "line_end": 323,
+    "command": "show ip ospf interface | include protocol|Cost"
+  },
+  {
+    "router": "R2",
+    "original_file": "R2 (3).txt",
+    "line_start": 324,
+    "line_end": 339,
+    "command": "show interface | include protocol|BW"
+  },
+  {
+    "router": "R2",
+    "original_file": "R2 (3).txt",
+    "line_start": 340,
+    "line_end": 344,
+    "command": "show ip ospf interface brief"
+  },
+  {
+    "router": "R2",
+    "original_file": "R2 (3).txt",
+    "line_start": 357,
+    "line_end": 361,
+    "command": "show ip ospf interface brief"
+  },
+  {
+    "router": "R4",
+    "original_file": "R4 (3).txt",
+    "line_start": 362,
+    "line_end": 366,
+    "command": "show ip ospf interface brief"
+  },
+  {
+    "router": "R4",
+    "original_file": "R4 (3).txt",
+    "line_start": 367,
+    "line_end": 372,
+    "command": "ping 192.168.11.1"
+  },
+  {
+    "router": "R4",
+    "original_file": "R4 (3).txt",
+    "line_start": 381,
+    "line_end": 386,
+    "command": "ping 192.168.11.1"
+  },
+  {
+    "router": "R4",
+    "original_file": "R4 (3).txt",
+    "line_start": 388,
+    "line_end": 395,
+    "command": "traceroute 192.168.11.1"
+  },
+  {
+    "router": "R4",
+    "original_file": "R4 (3).txt",
+    "line_start": 534,
+    "line_end": 540,
+    "command": "traceroute 192.168.11.1"
+  },
+  {
+    "router": "R1",
+    "original_file": "R1 (3).txt",
+    "line_start": 391,
+    "line_end": 406,
+    "command": "show ip route"
+  },
+  {
+    "router": "R5",
+    "original_file": "R5 (3).txt",
+    "line_start": 471,
+    "line_end": 492,
+    "command": "show ip route"
+  },
+  {
+    "router": "R5",
+    "original_file": "R5 (3).txt",
+    "line_start": 493,
+    "line_end": 515,
+    "command": "show ip ospf database"
+  },
+  {
+    "router": "R5",
+    "original_file": "R5 (3).txt",
+    "line_start": 516,
+    "line_end": 536,
+    "command": "show ip ospf database external"
+  },
+  {
+    "router": "R5",
+    "original_file": "R5 (3).txt",
+    "line_start": 538,
+    "line_end": 713,
+    "command": "show ip ospf database router"
+  }
+]
