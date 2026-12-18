@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SharpArgs/SharpArgs.csproj" />
+  <Project Path="SharpArgs.Console/SharpArgs.Console.csproj" />
+</Solution>

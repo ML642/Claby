@@ -10,12 +10,10 @@ using System.Linq;
 
 public class MyTestAttribute : Attribute
 {   
-
     public string Description { get; }
 
     public int Priority { get; set; } = 1;
 
-    
     public MyTestAttribute(string description)
     {
         Description = description;
@@ -25,6 +23,7 @@ public class MyTestAttribute : Attribute
 public class Calculator
 {
     [MyTest("Checks addition", Priority = 1)]
+    
     public void TestAdd()
     {
         Console.WriteLine(2 + 3);
@@ -45,30 +44,22 @@ public class Calculator
 
 
 
-[My(1, NamedArgument=2)]
+[My( 1, NamedArgument = 2 )]
 class HelloWorld
 {
-    
     [Obsolete("Use NewMethod instead")]
     public void OldMethod()
     {
         Console.WriteLine("Old");
     }
-
-
     public void reading()
     {
         Type type = typeof(Calculator);
-
         foreach (MethodInfo method in type.GetMethods())
         {
-            MyTestAttribute? attribute =
-                method.GetCustomAttribute<MyTestAttribute>();
+            MyTestAttribute? attribute = method.GetCustomAttribute<MyTestAttribute>();
 
-            Attribute[] attributes =
-                       method.GetCustomAttributes().ToArray();
-
-            
+            Attribute[] attributes = method.GetCustomAttributes().ToArray();
 
             if (attribute != null)
             {
@@ -109,17 +100,18 @@ public class Program
         [CallerFilePath] string file = "",
         [CallerLineNumber] int line = 0)
     {
-        Console.WriteLine($"Message: {message}");
-
+    #if true
+            Console.WriteLine($"Message: {message}");
+    #endif
         Console.WriteLine($"Method: {caller}");
         Console.WriteLine($"File: {file}");
         Console.WriteLine($"Line: {line}");
     }
 
     public static void Check(
-    bool condition,
-    [CallerArgumentExpression(nameof(condition))]
-    string expression = "")
+            bool condition,
+            [CallerArgumentExpression(nameof(condition))]
+            string expression = "")
     {
     if (!condition)
         Console.WriteLine($"Failed: {expression}");

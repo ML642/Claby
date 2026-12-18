@@ -33,21 +33,19 @@ public class Student
 
         Console.WriteLine("Properties:");
 
+
         foreach (PropertyInfo property in type.GetProperties())
         {   
             Console.WriteLine($"{property.PropertyType},{property.Name}");
         }
 
         Console.WriteLine("Methods:");
-
         foreach (MethodInfo method in type.GetMethods())
         {
             Console.WriteLine(method.ReturnType , method.Name);
         }
-
     }
-
-
+    
     public static void Main()
     {
         Student student = new Student
@@ -60,7 +58,6 @@ public class Student
 
         PropertyInfo? property = typeof(Student).GetProperty("Name");
 
-
         FieldInfo? field = typeof(Student).GetField(
             "age",
             BindingFlags.NonPublic | BindingFlags.Instance
@@ -70,9 +67,6 @@ public class Student
 
         property.SetValue(student,"jan");
 
-
-
-
         Calculator calc = new Calculator();
 
         Type type = calc.GetType();
@@ -81,7 +75,7 @@ public class Student
 
         object? result = method!.Invoke(
             calc,
-            new object[]{2,3} // here we have an array of parameters like char**
+            new object[]{2,3} //here we have an array of parameters like char**
         );
 
         MethodInfo? method = type.GetMethod("Hello");
@@ -99,22 +93,11 @@ public class Student
 
         Console.WriteLine(result); // 20
 
-
-
         Console.WriteLine(result);
-
-    
-
-
-
-        // dynamic creation 
+ 
         Student? student = CreateStudent(
-        typeof(Student), "Adam", 20
-            ) as Student;
-
-
-        // get type from a string 
-
+        typeof(Student), "Adam", 20) as Student;
+ 
         string typeName = "Demo.Student";
 
         // Krok 1 — wyszukujemy typ na podstawie jego nazwy
@@ -244,10 +227,6 @@ public class Student
         {
             Console.WriteLine($"{p.Name}: {p.ParameterType.Name}");
         }
-
-
-
-
         Console.WriteLine(method.ReturnType.Name);
     }
 
