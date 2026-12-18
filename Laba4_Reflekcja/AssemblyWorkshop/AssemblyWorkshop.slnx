@@ -1,0 +1,12 @@
+<Solution>
+  <!-- Podstawowe ćwiczenia: aplikacja i biblioteka. -->
+  <Project Path="Workshop.Host/Workshop.Host.csproj" />
+  <Project Path="Workshop.TextTools/Workshop.TextTools.csproj" />
+
+  <!-- System pluginów: osobny host, wspólny kontrakt i trzy implementacje. -->
+  <Project Path="Plugin.Common/Plugin.Common.csproj" />
+  <Project Path="Plugin.Host/Plugin.Host.csproj" />
+  <Project Path="Plugin.Reverse/Plugin.Reverse.csproj" />
+  <Project Path="Plugin.Rot13/Plugin.Rot13.csproj" />
+  <Project Path="Plugin.Figgle/Plugin.Figgle.csproj" />
+</Solution>

@@ -1,19 +1,11 @@
 using System.Reflection;
 
 Assembly assembly = Assembly.GetExecutingAssembly();
-
 // get info about Name and info about it 
 AssemblyName info = assembly.GetName();
 
-
-
-
-
 Console.WriteLine(assembly.GetName().Name);
 Console.WriteLine(info.Version); // 1.0.0.0
-
-
-
 
 // to get all of the types in our program
 Type[] types = assembly.GetTypes();

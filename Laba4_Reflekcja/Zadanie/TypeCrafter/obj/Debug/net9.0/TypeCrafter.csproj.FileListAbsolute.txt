@@ -1,0 +1,15 @@
+C:\Users\gitfo\Desktop\Proga c#\Laba4_Reflekcja\Zadanie\TypeCrafter\bin\Debug\net9.0\TypeCrafter.exe
+C:\Users\gitfo\Desktop\Proga c#\Laba4_Reflekcja\Zadanie\TypeCrafter\bin\Debug\net9.0\TypeCrafter.deps.json
+C:\Users\gitfo\Desktop\Proga c#\Laba4_Reflekcja\Zadanie\TypeCrafter\bin\Debug\net9.0\TypeCrafter.runtimeconfig.json
+C:\Users\gitfo\Desktop\Proga c#\Laba4_Reflekcja\Zadanie\TypeCrafter\bin\Debug\net9.0\TypeCrafter.dll
+C:\Users\gitfo\Desktop\Proga c#\Laba4_Reflekcja\Zadanie\TypeCrafter\bin\Debug\net9.0\TypeCrafter.pdb
+C:\Users\gitfo\Desktop\Proga c#\Laba4_Reflekcja\Zadanie\TypeCrafter\obj\Debug\net9.0\TypeCrafter.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\gitfo\Desktop\Proga c#\Laba4_Reflekcja\Zadanie\TypeCrafter\obj\Debug\net9.0\TypeCrafter.AssemblyInfoInputs.cache
+C:\Users\gitfo\Desktop\Proga c#\Laba4_Reflekcja\Zadanie\TypeCrafter\obj\Debug\net9.0\TypeCrafter.AssemblyInfo.cs
+C:\Users\gitfo\Desktop\Proga c#\Laba4_Reflekcja\Zadanie\TypeCrafter\obj\Debug\net9.0\TypeCrafter.csproj.CoreCompileInputs.cache
+C:\Users\gitfo\Desktop\Proga c#\Laba4_Reflekcja\Zadanie\TypeCrafter\obj\Debug\net9.0\TypeCrafter.sourcelink.json
+C:\Users\gitfo\Desktop\Proga c#\Laba4_Reflekcja\Zadanie\TypeCrafter\obj\Debug\net9.0\TypeCrafter.dll
+C:\Users\gitfo\Desktop\Proga c#\Laba4_Reflekcja\Zadanie\TypeCrafter\obj\Debug\net9.0\refint\TypeCrafter.dll
+C:\Users\gitfo\Desktop\Proga c#\Laba4_Reflekcja\Zadanie\TypeCrafter\obj\Debug\net9.0\TypeCrafter.pdb
+C:\Users\gitfo\Desktop\Proga c#\Laba4_Reflekcja\Zadanie\TypeCrafter\obj\Debug\net9.0\TypeCrafter.genruntimeconfig.cache
+C:\Users\gitfo\Desktop\Proga c#\Laba4_Reflekcja\Zadanie\TypeCrafter\obj\Debug\net9.0\ref\TypeCrafter.dll

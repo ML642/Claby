@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Geometry.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+32ad2d0983d38671045a0143408585dd640f55f2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c40305eed48ed57d9f63c186cce90ede7d4c4c16")]
 [assembly: System.Reflection.AssemblyProductAttribute("Geometry.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Geometry.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

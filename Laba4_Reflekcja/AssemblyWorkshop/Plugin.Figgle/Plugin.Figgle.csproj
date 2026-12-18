@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Kopiujemy zależności NuGet, aby resolver mógł je załadować razem z pluginem. -->
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Plugin.Common\Plugin.Common.csproj">
+      <Private>false</Private>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </ProjectReference>
+    <!-- Ten pakiet i jego zależność Figgle należą do pluginu, a nie do hosta. -->
+    <PackageReference Include="Figgle.Fonts" Version="0.6.6" />
+  </ItemGroup>
+</Project>

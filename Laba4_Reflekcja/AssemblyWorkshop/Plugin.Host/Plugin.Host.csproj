@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Host zna kontrakt i udostępnia go pluginom z kontekstu Default. -->
+    <ProjectReference Include="..\Plugin.Common\Plugin.Common.csproj" />
+
+    <!-- Te odwołania jedynie budują pluginy. Nie udostępniają ich typów hostowi. -->
+    <ProjectReference Include="..\Plugin.Reverse\Plugin.Reverse.csproj"
+                      ReferenceOutputAssembly="false" Private="false" ExcludeAssets="all" />
+    <ProjectReference Include="..\Plugin.Rot13\Plugin.Rot13.csproj"
+                      ReferenceOutputAssembly="false" Private="false" ExcludeAssets="all" />
+    <ProjectReference Include="..\Plugin.Figgle\Plugin.Figgle.csproj"
+                      ReferenceOutputAssembly="false" Private="false" ExcludeAssets="all" />
+  </ItemGroup>
+
+  <!-- Po kompilacji przygotowujemy katalogi odczytywane przez Program.cs.
+       Każdy plugin dostaje osobny katalog ze swoimi DLL i plikiem .deps.json. -->
+  <Target Name="CopyPluginFiles" AfterTargets="Build">
+    <ItemGroup>
+      <ReverseFiles Include="..\Plugin.Reverse\bin\$(Configuration)\$(TargetFramework)\**\*" />
+      <Rot13Files Include="..\Plugin.Rot13\bin\$(Configuration)\$(TargetFramework)\**\*" />
+      <FiggleFiles Include="..\Plugin.Figgle\bin\$(Configuration)\$(TargetFramework)\**\*" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(ReverseFiles)"
+          DestinationFiles="@(ReverseFiles->'$(OutDir)Plugins\Reverse\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(Rot13Files)"
+          DestinationFiles="@(Rot13Files->'$(OutDir)Plugins\Rot13\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(FiggleFiles)"
+          DestinationFiles="@(FiggleFiles->'$(OutDir)Plugins\Figgle\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>

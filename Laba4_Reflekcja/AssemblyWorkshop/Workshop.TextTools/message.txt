@@ -1,0 +1,1 @@
+Ten tekst pochodzi z pliku message.txt osadzonego w bibliotece.
